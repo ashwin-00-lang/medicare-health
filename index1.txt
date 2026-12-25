@@ -1,0 +1,2975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediCare — Everyday Health, Remedies & Care Studio</title>
+
+  <!-- Google Fonts: Fraunces (Editorial Serif), Plus Jakarta Sans (Clean Humanist UI), JetBrains Mono (Tabular Metrics) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 for Interactive 3D Biomolecular Helix & 3D Pill Studio -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#F6F4EE',
+            cream: '#FDFCF9',
+            forest: '#13221C',
+            sageMuted: '#53635C',
+            sage: '#2F6B55',
+            terracotta: '#C45B3E',
+            ochre: '#C8862B',
+            cobalt: '#3B5E8C',
+            plum: '#7D3C54',
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          boxShadow: {
+            studio: '0 10px 30px -10px rgba(19, 34, 28, 0.06)',
+            studioHover: '0 18px 40px -12px rgba(19, 34, 28, 0.11)',
+            drawer: '-16px 0 48px rgba(19, 34, 28, 0.14)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-alabaster: #F6F4EE;
+      --surface-cream: #FDFCF9;
+      --ink-forest: #13221C;
+      --ink-muted: #53635C;
+      --border-hairline: rgba(19, 34, 28, 0.10);
+      --accent-sage: #2F6B55;
+      --accent-terracotta: #C45B3E;
+      --accent-ochre: #C8862B;
+      --accent-cobalt: #3B5E8C;
+      --accent-plum: #7D3C54;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-alabaster);
+      color: var(--ink-forest);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-alabaster);
+      color: var(--ink-forest);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .studio-card {
+      background-color: var(--surface-cream);
+      border: 1px solid var(--border-hairline);
+      border-radius: 1.5rem;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+
+    .studio-card:hover {
+      border-color: rgba(19, 34, 28, 0.18);
+    }
+
+    .hairline-b {
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .hairline-t {
+      border-top: 1px solid var(--border-hairline);
+    }
+    .hairline-all {
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(19, 34, 28, 0.12);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2F6B55;
+      border: 3px solid #FDFCF9;
+      box-shadow: 0 2px 8px rgba(19, 34, 28, 0.22);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Smooth Tab View Transition */
+    .view-panel {
+      display: none;
+      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Subtle typing indicator dots */
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.75); opacity: 0.45; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+    .typing-dot {
+      animation: pulseDot 1.3s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.36s; }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(19, 34, 28, 0.16);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(19, 34, 28, 0.28);
+    }
+
+    /* Three.js canvas clean responsive sizing */
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sage/15 selection:text-forest pb-24 md:pb-12">
+
+  <!-- ==================== STICKY EDITORIAL TOP NAVIGATION ==================== -->
+  <header class="sticky top-0 z-30 bg-alabaster/90 backdrop-blur-md hairline-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand Mark -->
+      <button onclick="switchTab('overview')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-2xl bg-forest text-cream flex items-center justify-center shadow-sm group-hover:bg-sage transition-colors">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3c-4.5 3.5-7 7.5-7 11a7 7 0 0 0 14 0c0-3.5-2.5-7.5-7-11Z"/>
+            <path d="M12 10v7"/>
+            <path d="M9 14h6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-serif text-xl sm:text-2xl font-medium tracking-tight text-forest">MediCare</span>
+            <span class="hidden sm:inline-block text-[11px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full bg-sage/10 text-sage">Studio</span>
+          </div>
+          <p class="hidden lg:block text-xs text-sageMuted">Everyday Health, Remedies &amp; Care</p>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation Tabs -->
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center bg-cream/90 hairline-all p-1.5 rounded-full shadow-sm">
+        <button id="nav-tab-overview" onclick="switchTab('overview')" class="nav-pill px-4 py-2 rounded-full text-sm font-medium transition-all bg-forest text-cream shadow-sm">
+          Overview &amp; Health Hub
+        </button>
+        <button id="nav-tab-pills" onclick="switchTab('pills')" class="nav-pill px-4 py-2 rounded-full text-sm font-medium text-sageMuted hover:text-forest transition-all">
+          Pill Schedule &amp; 3D Lab
+        </button>
+        <button id="nav-tab-doctors" onclick="switchTab('doctors')" class="nav-pill px-4 py-2 rounded-full text-sm font-medium text-sageMuted hover:text-forest transition-all">
+          Book a Doctor
+        </button>
+      </nav>
+
+      <!-- Right Status & AI Care Guide Trigger -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Live Adherence Pill -->
+        <button onclick="switchTab('pills')" title="View daily pill adherence" class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-full bg-cream hairline-all hover:border-sage/40 transition-all">
+          <span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span>
+          <span class="text-xs font-medium text-sageMuted">Doses</span>
+          <span id="header-adherence-badge" class="font-mono text-xs font-semibold text-forest">67%</span>
+        </button>
+
+        <!-- Primary AI Care Guide Button -->
+        <button onclick="openChatDrawer()" class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-sage hover:bg-forest text-cream text-sm font-medium shadow-sm hover:shadow transition-all">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Ask Care Guide</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: OVERVIEW & HEALTH HUB                                          -->
+    <!-- ===================================================================== -->
+    <section id="view-overview" class="view-panel active space-y-10 sm:space-y-12">
+
+      <!-- Asymmetric Editorial Hero + 3D Biomolecular Helix -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+        <!-- Left Editorial Greeting & Quick Actions -->
+        <div class="lg:col-span-7 studio-card p-6 sm:p-10 flex flex-col justify-between shadow-studio">
+          <div class="space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-alabaster hairline-all text-xs font-medium text-sageMuted">
+              <span class="w-2 h-2 rounded-full bg-ochre"></span>
+              <span id="today-date-label">Thursday, November 12 · Gentle Daily Check-In</span>
+            </div>
+
+            <h1 class="font-serif text-3xl sm:text-5xl font-normal tracking-tight text-forest leading-[1.12]">
+              Calm, clear care for <span class="italic text-sage">your body</span> and <span class="italic text-terracotta">everyday</span> rhythm.
+            </h1>
+
+            <p class="text-base sm:text-lg text-sageMuted leading-relaxed max-w-2xl">
+              Check symptoms with practical home remedies, stay on top of your daily vitamins and medicines, or book a trusted specialist—all in one peaceful space.
+            </p>
+          </div>
+
+          <div class="pt-8 space-y-6">
+            <!-- Hero Primary CTAs -->
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="openChatDrawer('I have a few symptoms and want to check possible causes and home remedies.')" class="px-5 py-3.5 rounded-full bg-forest hover:bg-sage text-cream text-sm font-medium flex items-center gap-2.5 shadow-sm transition-all">
+                <i data-lucide="stethoscope" class="w-4 h-4"></i>
+                <span>Check Symptoms &amp; Home Remedies</span>
+              </button>
+              <button onclick="switchTab('pills')" class="px-5 py-3.5 rounded-full bg-alabaster hover:bg-cream hairline-all text-forest text-sm font-medium flex items-center gap-2.5 transition-all">
+                <i data-lucide="pill" class="w-4 h-4 text-ochre"></i>
+                <span>Today's Pill Schedule</span>
+              </button>
+            </div>
+
+            <!-- Minimalist Snapshot Strip -->
+            <div class="grid grid-cols-3 gap-3 pt-5 hairline-t">
+              <div>
+                <p class="text-xs text-sageMuted">Daily Doses</p>
+                <p id="hero-doses-summary" class="font-mono text-lg sm:text-xl font-semibold text-forest mt-0.5">2 / 3 Taken</p>
+              </div>
+              <div>
+                <p class="text-xs text-sageMuted">Hydration</p>
+                <p id="hero-water-summary" class="font-mono text-lg sm:text-xl font-semibold text-cobalt mt-0.5">5 / 8 Glasses</p>
+              </div>
+              <div>
+                <p class="text-xs text-sageMuted">Next Visit</p>
+                <p id="hero-visit-summary" class="font-mono text-sm sm:text-base font-semibold text-plum mt-1 truncate">Tomorrow, 10:30 AM</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive Three.js 3D Biomolecular Helix -->
+        <div class="lg:col-span-5 studio-card p-5 sm:p-6 flex flex-col justify-between shadow-studio relative overflow-hidden min-h-[340px] sm:min-h-[390px]">
+          <div class="flex items-start justify-between z-10">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-sage font-semibold">Interactive 3D Studio</span>
+              <h2 class="font-serif text-xl text-forest mt-0.5">Biomolecular Balance</h2>
+              <p class="text-xs text-sageMuted">Drag to rotate · Tap Pulse to energize</p>
+            </div>
+            <button id="pulse-helix-btn" onclick="triggerHelixPulse()" class="px-3.5 py-2 rounded-full bg-alabaster hover:bg-sage hover:text-cream hairline-all text-xs font-medium text-forest flex items-center gap-1.5 transition-all shadow-sm">
+              <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+              <span>Pulse Helix</span>
+            </button>
+          </div>
+
+          <!-- Three.js Canvas Mount -->
+          <div id="helix-canvas-container" class="w-full h-60 sm:h-64 my-2 rounded-2xl bg-alabaster/70 hairline-all relative cursor-grab active:cursor-grabbing overflow-hidden"></div>
+
+          <!-- Multi-chromatic Legend -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-sageMuted pt-1">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sage"></span>Recovery</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-terracotta"></span>Vitality</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-ochre"></span>Immunity</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cobalt"></span>Hydration</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-plum"></span>Calm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== INTERACTIVE WELLNESS TOOLS ROW ==================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+        <!-- Tool 1: BMI & Body Balance Arc Gauge (4 cols) -->
+        <div class="lg:col-span-4 studio-card p-6 sm:p-7 flex flex-col justify-between shadow-studio">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase tracking-wider text-sage">Body Balance</span>
+              <span id="bmi-category-pill" class="px-2.5 py-1 rounded-full text-xs font-medium bg-sage/12 text-sage">Balanced Range</span>
+            </div>
+            <h3 class="font-serif text-2xl text-forest mt-1">BMI &amp; Wellness Arc</h3>
+            <p class="text-xs text-sageMuted mt-1">Slide your height and weight for a gentle baseline check.</p>
+          </div>
+
+          <!-- Live SVG Arc Gauge -->
+          <div class="my-5 flex flex-col items-center">
+            <svg viewBox="0 0 220 125" class="w-full max-w-[230px] overflow-visible">
+              <!-- Track Arc -->
+              <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="rgba(19,34,28,0.09)" stroke-width="14" stroke-linecap="round" />
+              <!-- Dynamic Colored Arc -->
+              <path id="bmi-arc-progress" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#2F6B55" stroke-width="14" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="140" style="transition: stroke-dashoffset 0.35s ease, stroke 0.35s ease;" />
+              <!-- Center Numeric Readout -->
+              <text id="bmi-value-text" x="110" y="92" text-anchor="middle" class="font-mono font-semibold fill-forest" font-size="30">22.5</text>
+              <text x="110" y="112" text-anchor="middle" class="fill-sageMuted" font-size="11">kg/m² index</text>
+            </svg>
+            <p id="bmi-guidance-text" class="text-xs text-center text-sageMuted mt-1 px-2">
+              Healthy metabolic balance. Keep up steady hydration and whole foods.
+            </p>
+          </div>
+
+          <!-- Sliders -->
+          <div class="space-y-4 pt-3 hairline-t">
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-sageMuted font-medium">Height</span>
+                <span id="height-readout" class="font-mono font-semibold text-forest">172 cm</span>
+              </div>
+              <input id="bmi-height-slider" type="range" min="140" max="210" value="172" oninput="updateBMIGauge()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-sageMuted font-medium">Weight</span>
+                <span id="weight-readout" class="font-mono font-semibold text-forest">66.5 kg</span>
+              </div>
+              <input id="bmi-weight-slider" type="range" min="40" max="140" step="0.5" value="66.5" oninput="updateBMIGauge()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tool 2: Quick Symptom & Home Remedy Checker (5 cols) -->
+        <div class="lg:col-span-5 studio-card p-6 sm:p-7 flex flex-col justify-between shadow-studio">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase tracking-wider text-terracotta">Instant Home Guidance</span>
+              <span class="text-xs text-sageMuted">Tap a symptom</span>
+            </div>
+            <h3 class="font-serif text-2xl text-forest mt-1">Quick Symptom &amp; Remedy Check</h3>
+            <p class="text-xs text-sageMuted mt-1">Select what you are feeling right now for immediate, safe steps at home.</p>
+
+            <!-- Multi-Chromatic Symptom Chips -->
+            <div id="symptom-chip-list" class="flex flex-wrap gap-2 mt-4">
+              <!-- Populated cleanly via JS -->
+            </div>
+          </div>
+
+          <!-- Active Remedy Display Card -->
+          <div id="quick-remedy-box" class="mt-5 p-4 sm:p-5 rounded-2xl bg-alabaster hairline-all space-y-3">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Tool 3: Daily Hydration Glass Tracker (3 cols) -->
+        <div class="lg:col-span-3 studio-card p-6 sm:p-7 flex flex-col justify-between shadow-studio">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono uppercase tracking-wider text-cobalt">Hydration</span>
+              <span id="hydration-ml-badge" class="font-mono text-xs font-semibold text-cobalt">1,250 ml</span>
+            </div>
+            <h3 class="font-serif text-2xl text-forest mt-1">Daily Water</h3>
+            <p class="text-xs text-sageMuted mt-1">Tap glasses as you drink through the day (250 ml each).</p>
+          </div>
+
+          <!-- 8 Interactive Glasses Grid -->
+          <div id="hydration-glasses-grid" class="grid grid-cols-4 gap-2.5 my-6">
+            <!-- Populated via JS -->
+          </div>
+
+          <div class="pt-3 hairline-t flex items-center justify-between">
+            <div>
+              <p id="hydration-status-text" class="text-xs font-medium text-forest">5 of 8 glasses</p>
+              <p class="text-[11px] text-sageMuted">3 more to hit 2.0L goal</p>
+            </div>
+            <button onclick="addOneGlass()" class="px-3 py-2 rounded-full bg-cobalt/12 hover:bg-cobalt hover:text-cream text-cobalt text-xs font-semibold transition-colors">
+              +1 Glass
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==================== EVERYDAY HEALTH LIBRARY ==================== -->
+      <div class="space-y-5 pt-2">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-plum">Plain-English Guides</span>
+            <h2 class="font-serif text-2xl sm:text-3xl text-forest mt-1">Everyday Health &amp; Home Care Library</h2>
+          </div>
+
+          <!-- Search & Category Filter -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-sageMuted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="library-search-input" type="text" placeholder="Search guides..." oninput="renderHealthLibrary()" class="w-full sm:w-56 pl-9 pr-4 py-2 rounded-full bg-cream hairline-all text-sm text-forest placeholder:text-sageMuted focus:outline-none focus:border-sage" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="library-category-pills" class="flex flex-wrap gap-2">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Articles Grid -->
+        <div id="health-library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: PILL SCHEDULE & INTERACTIVE 3D LAB                             -->
+    <!-- ===================================================================== -->
+    <section id="view-pills" class="view-panel space-y-8 sm:space-y-10">
+
+      <!-- Top Header & Adherence Summary -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-ochre">Medication &amp; Supplement Routine</span>
+          <h1 class="font-serif text-3xl sm:text-4xl text-forest mt-1">Pill Schedule &amp; <span class="italic text-sage">3D Dosage Lab</span></h1>
+          <p class="text-sm text-sageMuted mt-1">Inspect any capsule or tablet in 3D, check off today’s doses, or add a new home remedy reminder.</p>
+        </div>
+
+        <!-- Live Adherence Ring Card -->
+        <div class="studio-card px-5 py-3.5 flex items-center gap-4 shadow-studio self-start md:self-auto">
+          <div class="relative w-14 h-14 flex items-center justify-center">
+            <svg class="w-14 h-14 -rotate-90" viewBox="0 0 60 60">
+              <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(19,34,28,0.10)" stroke-width="6" />
+              <circle id="adherence-circle-ring" cx="30" cy="30" r="24" fill="none" stroke="#2F6B55" stroke-width="6" stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="50" style="transition: stroke-dashoffset 0.4s ease;" />
+            </svg>
+            <span id="adherence-ring-percent" class="absolute font-mono text-xs font-semibold text-forest">67%</span>
+          </div>
+          <div>
+            <p class="text-xs text-sageMuted">Today's Progress</p>
+            <p id="adherence-ring-fraction" class="font-serif text-lg font-medium text-forest">2 of 3 Taken</p>
+            <p class="text-[11px] text-sage">Gentle evening reminder active</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Split: Interactive 3D Pill Viewer + Today's Checklist -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+
+        <!-- Left: Three.js 3D Pill & Dosage Viewer (5 cols) -->
+        <div class="lg:col-span-5 studio-card p-6 flex flex-col justify-between shadow-studio">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span id="pill-3d-shape-badge" class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-ochre/15 text-ochre font-semibold">Capsule · 1000 IU</span>
+              <h2 id="pill-3d-title" class="font-serif text-2xl text-forest mt-1.5">Vitamin D3 + K2</h2>
+              <p id="pill-3d-instruction" class="text-xs text-sageMuted mt-0.5">08:30 AM · Take with breakfast</p>
+            </div>
+            <button onclick="togglePillAutoSpin()" id="pill-spin-btn" class="px-3 py-1.5 rounded-full bg-alabaster hairline-all text-xs font-medium text-forest hover:border-sage transition-all">
+              Auto-Spin: On
+            </button>
+          </div>
+
+          <!-- Three.js Pill Studio Canvas -->
+          <div id="pill-canvas-container" class="w-full h-64 sm:h-72 my-4 rounded-2xl bg-alabaster hairline-all relative cursor-grab active:cursor-grabbing overflow-hidden"></div>
+
+          <!-- Shape Quick Switcher for Preview -->
+          <div class="space-y-3 pt-2 hairline-t">
+            <div class="flex items-center justify-between text-xs text-sageMuted">
+              <span>Preview Form Factor:</span>
+              <span>Drag 3D model to inspect</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="previewPillShape('capsule')" class="pill-shape-btn py-2 px-3 rounded-xl bg-forest text-cream text-xs font-medium transition-all" data-shape="capsule">
+                Capsule
+              </button>
+              <button onclick="previewPillShape('tablet')" class="pill-shape-btn py-2 px-3 rounded-xl bg-alabaster hairline-all text-forest text-xs font-medium hover:border-sage transition-all" data-shape="tablet">
+                Scored Tablet
+              </button>
+              <button onclick="previewPillShape('softgel')" class="pill-shape-btn py-2 px-3 rounded-xl bg-alabaster hairline-all text-forest text-xs font-medium hover:border-sage transition-all" data-shape="softgel">
+                Amber Softgel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Today's Medication & Remedy Checklist + Add New Form (7 cols) -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Checklist Card -->
+          <div class="studio-card p-6 sm:p-7 shadow-studio">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-serif text-xl sm:text-2xl text-forest">Today's Schedule</h3>
+                <p class="text-xs text-sageMuted">Click any item to inspect in 3D or tap the circle to mark taken.</p>
+              </div>
+              <span class="text-xs font-mono text-sageMuted" id="pill-count-label">3 items</span>
+            </div>
+
+            <div id="medication-checklist" class="space-y-3">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Add New Medication / Remedy Reminder Form -->
+          <div class="studio-card p-6 sm:p-7 shadow-studio">
+            <h3 class="font-serif text-xl text-forest mb-1">Add Pill or Home Remedy Reminder</h3>
+            <p class="text-xs text-sageMuted mb-4">Add daily supplements, prescriptions, or warm herbal teas to your routine.</p>
+
+            <form id="add-pill-form" onsubmit="handleAddPill(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-medium text-sageMuted mb-1">Name</label>
+                <input id="new-pill-name" type="text" required placeholder="e.g., Magnesium Glycinate" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm text-forest focus:outline-none focus:border-sage" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-sageMuted mb-1">Dosage / Amount</label>
+                <input id="new-pill-dose" type="text" required placeholder="e.g., 200 mg · 1 capsule" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm text-forest focus:outline-none focus:border-sage" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-sageMuted mb-1">Time of Day</label>
+                <input id="new-pill-time" type="time" value="21:00" required class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm font-mono text-forest focus:outline-none focus:border-sage" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-sageMuted mb-1">Meal / Care Note</label>
+                <input id="new-pill-note" type="text" placeholder="e.g., Before sleep with warm water" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm text-forest focus:outline-none focus:border-sage" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-sageMuted mb-1">3D Pill Shape</label>
+                <select id="new-pill-shape" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm text-forest focus:outline-none focus:border-sage">
+                  <option value="capsule">Two-Tone Capsule</option>
+                  <option value="tablet">Round Scored Tablet</option>
+                  <option value="softgel">Translucent Softgel</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-sageMuted mb-1">Studio Color</label>
+                <select id="new-pill-color" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm text-forest focus:outline-none focus:border-sage">
+                  <option value="#2F6B55">Botanical Sage</option>
+                  <option value="#C45B3E">Warm Terracotta</option>
+                  <option value="#C8862B">Amber Ochre</option>
+                  <option value="#3B5E8C">Dusty Cobalt</option>
+                  <option value="#7D3C54">Botanical Plum</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2 pt-2 flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-full bg-sage hover:bg-forest text-cream text-sm font-medium flex items-center gap-2 transition-all shadow-sm">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Add to Today's Schedule</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: BOOK A DOCTOR                                                  -->
+    <!-- ===================================================================== -->
+    <section id="view-doctors" class="view-panel space-y-8 sm:space-y-10">
+
+      <!-- Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-cobalt">Trusted Clinical Care</span>
+          <h1 class="font-serif text-3xl sm:text-4xl text-forest mt-1">Book a <span class="italic text-cobalt">Doctor</span> or Specialist</h1>
+          <p class="text-sm text-sageMuted mt-1">Schedule a calm, unhurried video consultation or an in-clinic visit near you—or customize your preferred doctors below.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="openDoctorEditorModal()" class="px-4 py-2.5 rounded-full bg-forest hover:bg-sage text-cream text-xs font-medium flex items-center gap-2 transition-colors shadow-xs">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Add / Edit Doctors</span>
+          </button>
+          <button onclick="resetDoctorsToDefault()" title="Restore default specialist directory" class="px-3.5 py-2.5 rounded-full bg-cream hairline-all hover:border-terracotta/40 text-xs font-medium text-sageMuted hover:text-terracotta transition-colors">
+            Reset List
+          </button>
+        </div>
+      </div>
+
+      <!-- Specialty Filter Pills -->
+      <div id="doctor-specialty-filters" class="flex flex-wrap gap-2">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Upcoming Visits Banner / Manager -->
+      <div class="studio-card p-5 sm:p-6 shadow-studio">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sage"></span>
+            <h2 class="font-serif text-xl text-forest">My Upcoming Visits</h2>
+          </div>
+          <span id="upcoming-visits-count" class="text-xs font-mono text-sageMuted">1 scheduled</span>
+        </div>
+        <div id="upcoming-visits-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- Specialist Directory Grid -->
+      <div id="doctors-directory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated via JS -->
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== MOBILE FLOATING BOTTOM DOCK ==================== -->
+  <nav aria-label="Mobile Navigation" class="md:hidden fixed bottom-4 left-4 right-4 z-30 bg-forest/95 backdrop-blur-md text-cream rounded-full p-1.5 shadow-xl flex items-center justify-between border border-cream/10">
+    <button id="mob-nav-overview" onclick="switchTab('overview')" class="mob-nav-btn flex-1 py-2.5 px-3 rounded-full bg-cream text-forest text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+      <i data-lucide="compass" class="w-4 h-4"></i>
+      <span>Overview</span>
+    </button>
+    <button id="mob-nav-pills" onclick="switchTab('pills')" class="mob-nav-btn flex-1 py-2.5 px-3 rounded-full text-cream/80 text-xs font-medium flex items-center justify-center gap-1.5 transition-all">
+      <i data-lucide="pill" class="w-4 h-4"></i>
+      <span>Pills &amp; 3D</span>
+    </button>
+    <button id="mob-nav-doctors" onclick="switchTab('doctors')" class="mob-nav-btn flex-1 py-2.5 px-3 rounded-full text-cream/80 text-xs font-medium flex items-center justify-center gap-1.5 transition-all">
+      <i data-lucide="calendar-heart" class="w-4 h-4"></i>
+      <span>Doctors</span>
+    </button>
+  </nav>
+
+  <!-- ==================== FLOATING AI CARE GUIDE LAUNCHER ==================== -->
+  <button onclick="openChatDrawer()" aria-label="Open AI Care Guide" class="fixed bottom-20 md:bottom-7 right-4 sm:right-7 z-30 group flex items-center gap-2.5 pl-4 pr-5 py-3.5 rounded-full bg-forest hover:bg-sage text-cream shadow-lg hover:shadow-xl transition-all border border-cream/15">
+    <span class="w-2.5 h-2.5 rounded-full bg-ochre animate-pulse"></span>
+    <span class="text-sm font-medium">AI Care Guide</span>
+    <i data-lucide="message-circle-heart" class="w-4 h-4 text-cream/90 group-hover:scale-110 transition-transform"></i>
+  </button>
+
+  <!-- ==================== AI CARE GUIDE SLIDE-OVER DRAWER ==================== -->
+  <div id="chat-drawer-backdrop" onclick="closeChatDrawer()" class="fixed inset-0 bg-forest/30 backdrop-blur-[2px] z-40 hidden opacity-0 transition-opacity duration-300"></div>
+
+  <aside id="chat-drawer" aria-label="AI Care Guide Drawer" class="fixed top-0 right-0 bottom-0 w-full sm:w-[490px] bg-alabaster z-50 shadow-drawer hairline-all flex flex-col translate-x-full transition-transform duration-300 ease-out">
+    <!-- Drawer Header -->
+    <div class="p-4 sm:p-5 bg-cream hairline-b flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-sage text-cream flex items-center justify-center shadow-sm">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="font-serif text-lg font-medium text-forest">MediCare Guide</h2>
+            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-sage/12 text-sage font-semibold">Clinical Triage</span>
+          </div>
+          <p class="text-xs text-sageMuted">Symptom differential · Home remedies · Doctor routing</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button onclick="copyCareSummary()" title="Copy Care Summary for Doctor Visit" class="p-2 rounded-full bg-alabaster hover:bg-sage/15 text-forest transition-colors">
+          <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+        </button>
+        <button onclick="resetChatConversation()" title="Start Fresh Consultation" class="p-2 rounded-full bg-alabaster hover:bg-terracotta/15 text-forest transition-colors">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+        <button onclick="closeChatDrawer()" aria-label="Close Care Guide" class="p-2 rounded-full bg-alabaster hover:bg-forest hover:text-cream text-forest transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Context Awareness Strip -->
+    <div id="chat-context-strip" class="px-4 py-2 bg-cream/70 hairline-b flex items-center justify-between text-[11px] text-sageMuted">
+      <span id="chat-context-summary">Synced: 2/3 pills · BMI 22.5 · 5/8 water glasses</span>
+      <button onclick="copyCareSummary()" class="text-sage font-medium hover:underline">Copy Visit Note</button>
+    </div>
+
+    <!-- Messages Scroll Area -->
+    <div id="chat-messages-container" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+      <!-- Populated via JS -->
+    </div>
+
+    <!-- Dynamic Quick Follow-Up Chips -->
+    <div id="chat-followup-chips" class="px-4 py-2.5 bg-cream/60 hairline-t flex items-center gap-2 overflow-x-auto whitespace-nowrap">
+      <!-- Populated dynamically after every AI turn -->
+    </div>
+
+    <!-- Input Bar with Voice Mic -->
+    <form onsubmit="handleChatSubmit(event)" class="p-3.5 sm:p-4 bg-cream hairline-t flex items-center gap-2">
+      <button type="button" id="voice-mic-btn" onclick="toggleVoiceInput()" title="Speak symptoms aloud" class="p-3 rounded-full bg-alabaster hover:bg-sage/15 hairline-all text-forest transition-all shrink-0">
+        <i data-lucide="mic" class="w-4 h-4"></i>
+      </button>
+      <input id="chat-user-input" type="text" placeholder="Describe symptoms (e.g., fever & sore throat)..." class="flex-1 px-4 py-3 rounded-full bg-alabaster hairline-all text-sm text-forest placeholder:text-sageMuted focus:outline-none focus:border-sage" />
+      <button type="submit" aria-label="Send message" class="p-3 rounded-full bg-sage hover:bg-forest text-cream shadow-sm transition-all shrink-0">
+        <i data-lucide="arrow-up" class="w-4 h-4"></i>
+      </button>
+    </form>
+  </aside>
+
+  <!-- ==================== ARTICLE READER MODAL ==================== -->
+  <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-forest/35 backdrop-blur-xs">
+    <div class="bg-cream hairline-all rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="modal-article-cat" class="text-xs font-mono uppercase tracking-wider px-3 py-1 rounded-full bg-sage/12 text-sage">Category</span>
+          <h2 id="modal-article-title" class="font-serif text-2xl sm:text-3xl text-forest mt-2">Article Title</h2>
+          <p id="modal-article-meta" class="text-xs text-sageMuted mt-1">4 min plain-English guide</p>
+        </div>
+        <button onclick="closeArticleModal()" class="p-2.5 rounded-full bg-alabaster hover:bg-forest hover:text-cream text-forest transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-article-body" class="space-y-4 text-sm sm:text-base text-forest/90 leading-relaxed pt-2 hairline-t">
+        <!-- Populated via JS -->
+      </div>
+      <div class="pt-4 hairline-t flex flex-wrap items-center justify-between gap-3">
+        <button id="modal-article-ask-btn" class="px-4 py-2.5 rounded-full bg-sage hover:bg-forest text-cream text-xs sm:text-sm font-medium flex items-center gap-2 transition-colors">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Discuss This With Care Guide</span>
+        </button>
+        <button onclick="closeArticleModal()" class="px-4 py-2.5 rounded-full bg-alabaster hairline-all text-forest text-xs sm:text-sm font-medium">
+          Close Guide
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DOCTOR BOOKING MODAL ==================== -->
+  <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-forest/35 backdrop-blur-xs">
+    <div class="bg-cream hairline-all rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-cobalt">Appointment Request</span>
+          <h2 id="booking-doc-name" class="font-serif text-2xl text-forest mt-0.5">Dr. Ananya Rao</h2>
+          <p id="booking-doc-spec" class="text-xs text-sageMuted">Internal Medicine &amp; Preventive Care</p>
+        </div>
+        <button onclick="closeBookingModal()" class="p-2 rounded-full bg-alabaster hover:bg-forest hover:text-cream text-forest transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="confirmDoctorBooking(event)" class="space-y-4 pt-2 hairline-t">
+        <!-- Visit Type Toggle -->
+        <div>
+          <label class="block text-xs font-medium text-sageMuted mb-1.5">Consultation Format</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="visit-type-video" onclick="selectVisitType('Video Call')" class="py-2.5 px-3 rounded-xl bg-forest text-cream text-xs font-medium flex items-center justify-center gap-2 transition-all">
+              <i data-lucide="video" class="w-4 h-4"></i>
+              <span>Video Call</span>
+            </button>
+            <button type="button" id="visit-type-clinic" onclick="selectVisitType('In-Clinic Visit')" class="py-2.5 px-3 rounded-xl bg-alabaster hairline-all text-forest text-xs font-medium flex items-center justify-center gap-2 transition-all">
+              <i data-lucide="building-2" class="w-4 h-4"></i>
+              <span>In-Clinic Visit</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-sageMuted mb-1">Preferred Date</label>
+            <input id="booking-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm font-mono text-forest focus:outline-none focus:border-sage" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-sageMuted mb-1">Time Slot</label>
+            <select id="booking-slot" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm font-mono text-forest focus:outline-none focus:border-sage">
+              <option value="09:30 AM">09:30 AM</option>
+              <option value="11:00 AM">11:00 AM</option>
+              <option value="02:30 PM">02:30 PM</option>
+              <option value="04:45 PM">04:45 PM</option>
+              <option value="06:15 PM">06:15 PM</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-sageMuted mb-1">Reason for Visit (Optional)</label>
+          <input id="booking-reason" type="text" placeholder="e.g., Persistent throat irritation & fatigue" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm text-forest focus:outline-none focus:border-sage" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeBookingModal()" class="px-4 py-2.5 rounded-full bg-alabaster hairline-all text-xs sm:text-sm font-medium text-forest">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-full bg-cobalt hover:bg-forest text-cream text-xs sm:text-sm font-medium shadow-sm transition-all">
+            Confirm Appointment
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADD / EDIT DOCTOR MODAL ==================== -->
+  <div id="doctor-editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-forest/35 backdrop-blur-xs">
+    <div class="bg-cream hairline-all rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-sage">Directory Studio</span>
+          <h2 id="doc-editor-heading" class="font-serif text-2xl text-forest mt-0.5">Edit Doctor Details</h2>
+          <p class="text-xs text-sageMuted">Changes save automatically and update across bookings &amp; AI recommendations.</p>
+        </div>
+        <button onclick="closeDoctorEditorModal()" class="p-2 rounded-full bg-alabaster hover:bg-forest hover:text-cream text-forest transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveDoctorDetails(event)" class="space-y-3.5 pt-2 hairline-t">
+        <input type="hidden" id="edit-doc-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-sageMuted mb-1">Doctor's Full Name</label>
+            <input id="edit-doc-name" type="text" required placeholder="e.g., Dr. Priya Sharma, MD" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm text-forest focus:outline-none focus:border-sage" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-sageMuted mb-1">Specialty</label>
+            <select id="edit-doc-specialty" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm text-forest focus:outline-none focus:border-sage">
+              <option value="General Physician">General Physician</option>
+              <option value="Cardiologist">Cardiologist</option>
+              <option value="Dermatologist">Dermatologist</option>
+              <option value="Gastroenterologist">Gastroenterologist</option>
+              <option value="ENT & Respiratory">ENT &amp; Respiratory</option>
+              <option value="Sleep & Stress Mind">Sleep &amp; Stress Mind</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-sageMuted mb-1">Clinic / Hospital Location</label>
+            <input id="edit-doc-clinic" type="text" required placeholder="e.g., Indiranagar Wellness Clinic" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm text-forest focus:outline-none focus:border-sage" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-sageMuted mb-1">Consultation Fee</label>
+            <input id="edit-doc-fee" type="text" required placeholder="e.g., ₹700 / $40" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm font-mono text-forest focus:outline-none focus:border-sage" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-sageMuted mb-1">Experience</label>
+            <input id="edit-doc-exp" type="text" placeholder="e.g., 12 yrs experience" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm text-forest focus:outline-none focus:border-sage" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-sageMuted mb-1">Next Available</label>
+            <input id="edit-doc-slot" type="text" placeholder="e.g., Today, 06:00 PM" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm font-mono text-forest focus:outline-none focus:border-sage" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-sageMuted mb-1">Badge Accent</label>
+            <select id="edit-doc-accent" class="w-full px-3.5 py-2.5 rounded-xl bg-alabaster hairline-all text-sm text-forest focus:outline-none focus:border-sage">
+              <option value="#2F6B55">Botanical Sage</option>
+              <option value="#C45B3E">Warm Terracotta</option>
+              <option value="#C8862B">Amber Ochre</option>
+              <option value="#3B5E8C">Dusty Cobalt</option>
+              <option value="#7D3C54">Botanical Plum</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-sageMuted mb-1">Short Care Focus / Bio</label>
+          <textarea id="edit-doc-bio" rows="2" placeholder="Describe areas of care..." class="w-full px-3.5 py-2 rounded-xl bg-alabaster hairline-all text-sm text-forest focus:outline-none focus:border-sage"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between gap-2.5">
+          <button type="button" id="delete-doc-modal-btn" onclick="deleteDoctorFromEditor()" class="px-3.5 py-2 rounded-full bg-terracotta/12 hover:bg-terracotta hover:text-cream text-terracotta text-xs font-medium transition-colors">
+            Remove Doctor
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeDoctorEditorModal()" class="px-4 py-2.5 rounded-full bg-alabaster hairline-all text-xs sm:text-sm font-medium text-forest">Cancel</button>
+            <button type="submit" class="px-5 py-2.5 rounded-full bg-sage hover:bg-forest text-cream text-xs sm:text-sm font-medium shadow-sm transition-all">
+              Save Doctor
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== NON-INTRUSIVE TOAST NOTIFICATION ==================== -->
+  <div id="studio-toast" class="fixed bottom-20 md:bottom-7 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-full bg-forest text-cream text-xs sm:text-sm font-medium shadow-xl flex items-center gap-2 border border-cream/10">
+      <span class="w-2 h-2 rounded-full bg-sage"></span>
+      <span id="studio-toast-text">Saved to your schedule</span>
+    </div>
+  </div>
+
+  <!-- Hidden textarea for safe clipboard fallback -->
+  <textarea id="clipboard-helper" class="sr-only" aria-hidden="true"></textarea>
+
+  <!-- ==================== APPLICATION LOGIC & THREE.JS SCENES ==================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. STATE & CURATED CLINICAL DATA
+    // -------------------------------------------------------------------------
+    const STORAGE_KEYS = {
+      DOCTORS: 'medicare_doctors_v1',
+      VISITS: 'medicare_visits_v1'
+    };
+
+    const defaultDoctorsList = [
+      {
+        id: 'doc-1',
+        name: 'Dr. Ananya Rao, MD',
+        specialty: 'General Physician',
+        clinic: 'MediCare Primary Studio, Indiranagar',
+        experience: '14 yrs experience',
+        rating: '4.9',
+        reviews: 312,
+        nextSlot: 'Today, 05:30 PM',
+        fee: '₹650 / $35',
+        accent: '#2F6B55',
+        bio: 'Focuses on everyday viral fevers, fatigue, preventive screenings, and holistic recovery plans.'
+      },
+      {
+        id: 'doc-2',
+        name: 'Dr. Kabir Menon, DM',
+        specialty: 'Cardiologist',
+        clinic: 'Heart & Rhythm Pavilion, Koramangala',
+        experience: '16 yrs experience',
+        rating: '4.9',
+        reviews: 248,
+        nextSlot: 'Tomorrow, 10:30 AM',
+        fee: '₹1,100 / $60',
+        accent: '#C45B3E',
+        bio: 'Specializes in blood pressure balance, palpitations, lipid management, and heart-healthy living.'
+      },
+      {
+        id: 'doc-3',
+        name: 'Dr. Meera Krishnan, MD',
+        specialty: 'Dermatologist',
+        clinic: 'Botanical Skin & Barrier Clinic, Lavelle Rd',
+        experience: '11 yrs experience',
+        rating: '4.8',
+        reviews: 195,
+        nextSlot: 'Tomorrow, 12:15 PM',
+        fee: '₹850 / $45',
+        accent: '#7D3C54',
+        bio: 'Gentle, barrier-first care for skin rashes, seasonal allergies, acne, and scalp health.'
+      },
+      {
+        id: 'doc-4',
+        name: 'Dr. Siddharth Verma, DM',
+        specialty: 'Gastroenterologist',
+        clinic: 'Digestive Balance Center, Jayanagar',
+        experience: '13 yrs experience',
+        rating: '4.9',
+        reviews: 210,
+        nextSlot: 'Today, 07:00 PM',
+        fee: '₹950 / $50',
+        accent: '#C8862B',
+        bio: 'Helps resolve acidity, bloating, reflux, and gut microbiome balance with practical nutrition.'
+      },
+      {
+        id: 'doc-5',
+        name: 'Dr. Tara Deshmukh, MS',
+        specialty: 'ENT & Respiratory',
+        clinic: 'Clear Airway & Sinus Care, Whitefield',
+        experience: '12 yrs experience',
+        rating: '4.8',
+        reviews: 176,
+        nextSlot: 'Tomorrow, 04:00 PM',
+        fee: '₹800 / $42',
+        accent: '#3B5E8C',
+        bio: 'Treats sinus congestion, recurring sore throats, ear discomfort, and seasonal allergies.'
+      },
+      {
+        id: 'doc-6',
+        name: 'Dr. Rohan Kulkarni, MD',
+        specialty: 'Sleep & Stress Mind',
+        clinic: 'Circadian & Mind Atelier, Sadashivanagar',
+        experience: '10 yrs experience',
+        rating: '5.0',
+        reviews: 164,
+        nextSlot: 'Fri, 11:00 AM',
+        fee: '₹900 / $48',
+        accent: '#2F6B55',
+        bio: 'Evidence-based support for insomnia, burnout, tension headaches, and nervous system calm.'
+      }
+    ];
+
+    function loadSavedDoctors() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.DOCTORS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultDoctorsList));
+    }
+
+    function persistDoctorsAndVisits() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.DOCTORS, JSON.stringify(appState.doctors));
+        localStorage.setItem(STORAGE_KEYS.VISITS, JSON.stringify(appState.upcomingVisits));
+      } catch (e) {}
+    }
+
+    function loadSavedVisits() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.VISITS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return [
+        {
+          id: 'vis-101',
+          doctorId: 'doc-2',
+          doctorName: 'Dr. Kabir Menon, DM',
+          specialty: 'Cardiologist',
+          clinic: 'Heart & Rhythm Pavilion, Koramangala',
+          format: 'Video Call',
+          date: 'Tomorrow',
+          time: '10:30 AM',
+          reason: 'Routine blood pressure & wellness check'
+        }
+      ];
+    }
+
+    const appState = {
+      activeTab: 'overview',
+      hydrationGlasses: 5,
+      hydrationGoal: 8,
+      bmi: { height: 172, weight: 66.5, value: 22.5, category: 'Balanced Range' },
+      selectedSymptomId: 'headache',
+      selectedLibraryCat: 'All',
+      selectedDoctorSpec: 'All',
+      selectedPillId: 1,
+      pillAutoSpin: true,
+      bookingDoctor: null,
+      bookingVisitType: 'Video Call',
+      medications: [
+        {
+          id: 1,
+          name: 'Vitamin D3 + K2',
+          dose: '1000 IU · 1 capsule',
+          time: '08:30 AM',
+          note: 'Take with breakfast for best absorption',
+          shape: 'capsule',
+          color: '#C8862B',
+          taken: true
+        },
+        {
+          id: 2,
+          name: 'Omega-3 Pure Marine',
+          dose: '600 mg · 1 softgel',
+          time: '01:15 PM',
+          note: 'Take right after lunch',
+          shape: 'softgel',
+          color: '#2F6B55',
+          taken: true
+        },
+        {
+          id: 3,
+          name: 'Magnesium Glycinate',
+          dose: '200 mg · 1 tablet',
+          time: '09:30 PM',
+          note: '30 mins before bedtime with warm water',
+          shape: 'tablet',
+          color: '#3B5E8C',
+          taken: false
+        }
+      ],
+      doctors: loadSavedDoctors(),
+      upcomingVisits: loadSavedVisits(),
+      chatHistory: []
+    };
+
+    // Quick Symptom Chips Data
+    const quickSymptomsData = [
+      {
+        id: 'headache',
+        label: 'Headache & Eye Strain',
+        badgeColor: 'bg-terracotta/12 text-terracotta border-terracotta/25',
+        activeBg: 'bg-terracotta text-cream',
+        likely: 'Tension headache, mild dehydration, or screen fatigue',
+        remedies: [
+          'Drink 1 full glass of water slowly and rest eyes away from screens for 15 minutes.',
+          'Apply a cool compress to your forehead or a warm towel to the back of your neck.',
+          'Gently massage temples in slow circles and dim harsh overhead lights.'
+        ],
+        prompt: 'I have a headache and eye strain. What could be causing it and what home remedies help?'
+      },
+      {
+        id: 'sore-throat',
+        label: 'Sore Throat & Tickle',
+        badgeColor: 'bg-ochre/12 text-ochre border-ochre/25',
+        activeBg: 'bg-ochre text-cream',
+        likely: 'Early viral pharyngitis, dry indoor air, or post-nasal drip',
+        remedies: [
+          'Gargle with warm salt water (1/2 tsp salt in a glass of warm water) 3 times today.',
+          'Sip warm ginger-honey tea or plain warm water to keep throat tissues moist.',
+          'Use steam inhalation for 5–8 minutes before bed to soothe airway dryness.'
+        ],
+        prompt: 'I have a sore throat and tickle. Can you check possible causes and home remedies?'
+      },
+      {
+        id: 'acidity',
+        label: 'Acidity & Bloating',
+        badgeColor: 'bg-sage/12 text-sage border-sage/25',
+        activeBg: 'bg-sage text-cream',
+        likely: 'Acid reflux (GERD), delayed meal timing, or trapped gas',
+        remedies: [
+          'Sip room-temperature water or mild fennel / chamomile tea; avoid lying flat for 2 hours.',
+          'Eat a small plain banana, oatmeal, or cold milk to gently buffer stomach acid.',
+          'Skip spicy, fried, or caffeinated drinks for the next 24 hours.'
+        ],
+        prompt: 'I have acidity and bloating after eating. What home remedies and causes should I know?'
+      },
+      {
+        id: 'fever-bodyache',
+        label: 'Mild Fever & Fatigue',
+        badgeColor: 'bg-cobalt/12 text-cobalt border-cobalt/25',
+        activeBg: 'bg-cobalt text-cream',
+        likely: 'Viral upper respiratory infection or seasonal immune response',
+        remedies: [
+          'Prioritize bed rest and sip oral rehydration salts (ORS), broth, or coconut water.',
+          'Use a lukewarm sponge wipe on forehead and wrists—avoid ice-cold baths.',
+          'Monitor temperature every 4 hours and keep room comfortably ventilated.'
+        ],
+        prompt: 'I have a mild fever and body fatigue. What should I monitor and do at home?'
+      },
+      {
+        id: 'stress-sleep',
+        label: 'Restless & Trouble Sleeping',
+        badgeColor: 'bg-plum/12 text-plum border-plum/25',
+        activeBg: 'bg-plum text-cream',
+        likely: 'Elevated evening cortisol, late screen exposure, or nervous tension',
+        remedies: [
+          'Try 4-7-8 breathing: inhale 4s, hold 7s, exhale slowly for 8s (repeat 4 cycles).',
+          'Take a warm shower 60 minutes before bed to trigger natural body cooling.',
+          'Write tomorrow’s top 2 tasks on paper to offload mental loops.'
+        ],
+        prompt: 'I am feeling anxious and having trouble sleeping tonight. Suggest calming home steps.'
+      }
+    ];
+
+    // Everyday Health Library Articles
+    const healthLibraryArticles = [
+      {
+        id: 'art-1',
+        category: 'Heart Health',
+        accent: 'text-terracotta bg-terracotta/12',
+        readTime: '4 min read',
+        title: 'Everyday Habits That Gently Lower Blood Pressure',
+        summary: 'Simple post-meal walks, potassium-rich foods, and breathing resets that support calm arteries.',
+        paragraphs: [
+          'Blood pressure responds remarkably well to small, consistent daily rhythms rather than extreme overnight diets. A 10-minute gentle walk after lunch and dinner helps blood vessels relax and improves glucose uptake.',
+          'Focus on adding potassium-rich whole foods—such as bananas, spinach, avocados, and lentils—which naturally balance sodium levels in the bloodstream.',
+          'When feeling tense, five minutes of slow nasal breathing (six breaths per minute) activates the vagus nerve and measurably eases vascular resistance.'
+        ],
+        chatPrompt: 'Tell me practical everyday steps to support healthy blood pressure at home.'
+      },
+      {
+        id: 'art-2',
+        category: 'Better Sleep',
+        accent: 'text-plum bg-plum/12',
+        readTime: '3 min read',
+        title: 'Resetting Your Circadian Rhythm Without Heavy Sleep Aids',
+        summary: 'How morning sunlight and a 45-minute evening wind-down anchor deep restorative sleep.',
+        paragraphs: [
+          'Your brain sets its nightly melatonin timer the moment morning daylight hits your eyes. Stepping outside for 10 minutes within an hour of waking anchors your sleep-wake clock.',
+          'In the evening, dimming overhead lamps and switching to warm amber light signals your nervous system that the day is complete.',
+          'Pairing a warm mug of caffeine-free chamomile tea with Magnesium Glycinate 30 minutes before bed encourages smooth muscle relaxation.'
+        ],
+        chatPrompt: 'How can I fall asleep faster and wake up feeling more rested naturally?'
+      },
+      {
+        id: 'art-3',
+        category: 'Daily Nutrition',
+        accent: 'text-sage bg-sage/12',
+        readTime: '5 min read',
+        title: 'The Gentle Gut Plate: Easing Bloating & Reflux Naturally',
+        summary: 'Meal pacing, soothing herbs, and digestive habits that calm an overworked stomach.',
+        paragraphs: [
+          'Most everyday bloating stems from eating too quickly under stress, which reduces stomach enzyme readiness and increases swallowed air.',
+          'Chewing thoroughly and pausing 3 hours between dinner and lying down dramatically cuts nighttime acid reflux.',
+          'Warm ginger, fennel seeds (saunf), and peppermint infusions gently relax smooth intestinal muscles after heavier meals.'
+        ],
+        chatPrompt: 'Give me a gentle stomach-friendly food plan for acidity and bloating.'
+      },
+      {
+        id: 'art-4',
+        category: 'Immunity',
+        accent: 'text-ochre bg-ochre/12',
+        readTime: '4 min read',
+        title: 'First 24 Hours of a Scratchy Throat: A Home Care Protocol',
+        summary: 'Evidence-backed hydration, saline rinses, and rest steps when you feel a cold coming on.',
+        paragraphs: [
+          'The earliest sign of a viral cold is often a dry, scratchy sensation at the back of the throat. Keeping mucous membranes hydrated is your strongest first defense.',
+          'Warm saltwater gargles create an osmotic environment that draws excess fluid out of swollen throat tissues and clears irritants.',
+          'Combine warm broths, vitamin C-rich citrus or berries, and an extra hour of sleep on night one to let immune cells work efficiently.'
+        ],
+        chatPrompt: 'I feel a cold or scratchy throat starting. What should I do in the first 24 hours?'
+      },
+      {
+        id: 'art-5',
+        category: 'Hydration',
+        accent: 'text-cobalt bg-cobalt/12',
+        readTime: '3 min read',
+        title: 'Why Plain Water Alone Sometimes Isn’t Enough',
+        summary: 'Understanding trace electrolytes, morning hydration, and signs of mild dehydration.',
+        paragraphs: [
+          'After 7 to 8 hours of sleep, your body wakes up mildly dehydrated. Starting the morning with a tall glass of water restores alertness before coffee.',
+          'If you sweat heavily, have a fever, or feel lightheaded, adding a pinch of sea salt and a squeeze of lemon—or an oral electrolyte mix—helps cells retain water.',
+          'Pale straw-colored urine is the simplest everyday indicator that your hydration rhythm is right on track.'
+        ],
+        chatPrompt: 'How much water and electrolytes do I need when recovering from fatigue or fever?'
+      },
+      {
+        id: 'art-6',
+        category: 'Stress & Calm',
+        accent: 'text-sage bg-sage/12',
+        readTime: '4 min read',
+        title: 'Releasing Neck & Shoulder Tension From Desk Work',
+        summary: 'Two-minute micro-movements that prevent tension headaches and afternoon stiffness.',
+        paragraphs: [
+          'Leaning toward a laptop screen places up to 20 kg of extra mechanical load on the upper trapezius and cervical spine, triggering late-afternoon headaches.',
+          'Every 45 minutes, roll your shoulders down and back, tuck your chin gently for 5 seconds, and look at an object 20 feet away.',
+          'A warm compress across the upper shoulders for 10 minutes in the evening restores local blood flow and melts accumulated tightness.'
+        ],
+        chatPrompt: 'I get neck stiffness and tension headaches from screen work. Suggest quick stretches and remedies.'
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. CORE NAVIGATION, TOAST & WELLNESS HUB CONTROLLERS
+    // -------------------------------------------------------------------------
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toastEl = document.getElementById('studio-toast');
+      const textEl = document.getElementById('studio-toast-text');
+      if (!toastEl || !textEl) return;
+
+      textEl.textContent = message;
+      toastEl.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+      toastEl.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+        toastEl.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+
+      // Toggle view panels
+      document.querySelectorAll('.view-panel').forEach(panel => {
+        panel.classList.remove('active');
+      });
+      const activePanel = document.getElementById(`view-${tabName}`);
+      if (activePanel) activePanel.classList.add('active');
+
+      // Update Desktop Navigation Pills
+      ['overview', 'pills', 'doctors'].forEach(name => {
+        const btn = document.getElementById(`nav-tab-${name}`);
+        if (!btn) return;
+        if (name === tabName) {
+          btn.className = 'nav-pill px-4 py-2 rounded-full text-sm font-medium transition-all bg-forest text-cream shadow-sm';
+        } else {
+          btn.className = 'nav-pill px-4 py-2 rounded-full text-sm font-medium text-sageMuted hover:text-forest transition-all';
+        }
+      });
+
+      // Update Mobile Bottom Dock Pills
+      ['overview', 'pills', 'doctors'].forEach(name => {
+        const mobBtn = document.getElementById(`mob-nav-${name}`);
+        if (!mobBtn) return;
+        if (name === tabName) {
+          mobBtn.className = 'mob-nav-btn flex-1 py-2.5 px-3 rounded-full bg-cream text-forest text-xs font-semibold flex items-center justify-center gap-1.5 transition-all';
+        } else {
+          mobBtn.className = 'mob-nav-btn flex-1 py-2.5 px-3 rounded-full text-cream/80 text-xs font-medium flex items-center justify-center gap-1.5 transition-all';
+        }
+      });
+
+      // Trigger resize when switching to pills tab so 3D Pill Canvas measures full container dimensions
+      if (tabName === 'pills') {
+        setTimeout(() => {
+          window.dispatchEvent(new Event('resize'));
+        }, 60);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. BMI ARC GAUGE, QUICK SYMPTOMS, HYDRATION & HEALTH LIBRARY
+    // -------------------------------------------------------------------------
+    function updateBMIGauge() {
+      const hSlider = document.getElementById('bmi-height-slider');
+      const wSlider = document.getElementById('bmi-weight-slider');
+      if (!hSlider || !wSlider) return;
+
+      const heightCm = parseFloat(hSlider.value);
+      const weightKg = parseFloat(wSlider.value);
+      const heightM = heightCm / 100;
+      const bmiVal = +(weightKg / (heightM * heightM)).toFixed(1);
+
+      let category = 'Balanced Range';
+      let arcColor = '#2F6B55';
+      let pillClasses = 'px-2.5 py-1 rounded-full text-xs font-medium bg-sage/12 text-sage';
+      let guidance = 'Healthy metabolic balance. Keep up steady hydration and whole foods.';
+
+      if (bmiVal < 18.5) {
+        category = 'Underweight';
+        arcColor = '#3B5E8C';
+        pillClasses = 'px-2.5 py-1 rounded-full text-xs font-medium bg-cobalt/12 text-cobalt';
+        guidance = 'Lighter than baseline. Focus on nutrient-dense proteins, healthy fats, and steady meals.';
+      } else if (bmiVal >= 25 && bmiVal < 30) {
+        category = 'Elevated Range';
+        arcColor = '#C8862B';
+        pillClasses = 'px-2.5 py-1 rounded-full text-xs font-medium bg-ochre/15 text-ochre';
+        guidance = 'Slightly above standard range. Gentle post-meal walks and balanced fiber help steadily.';
+      } else if (bmiVal >= 30) {
+        category = 'High Range';
+        arcColor = '#C45B3E';
+        pillClasses = 'px-2.5 py-1 rounded-full text-xs font-medium bg-terracotta/12 text-terracotta';
+        guidance = 'Higher metabolic load. Consider a supportive nutrition and movement check-in with a physician.';
+      }
+
+      appState.bmi = { height: heightCm, weight: weightKg, value: bmiVal, category };
+
+      document.getElementById('height-readout').textContent = `${heightCm} cm`;
+      document.getElementById('weight-readout').textContent = `${weightKg.toFixed(1)} kg`;
+      document.getElementById('bmi-value-text').textContent = bmiVal.toFixed(1);
+
+      const pillEl = document.getElementById('bmi-category-pill');
+      pillEl.textContent = category;
+      pillEl.className = pillClasses;
+      document.getElementById('bmi-guidance-text').textContent = guidance;
+
+      // Map BMI (15 to 38) onto SVG arc dashoffset (283 down to 0)
+      const clamped = Math.max(15, Math.min(38, bmiVal));
+      const ratio = (clamped - 15) / (38 - 15);
+      const offset = Math.round(283 * (1 - ratio));
+      const arcEl = document.getElementById('bmi-arc-progress');
+      if (arcEl) {
+        arcEl.style.strokeDashoffset = offset;
+        arcEl.style.stroke = arcColor;
+      }
+
+      syncContextSummaries();
+    }
+
+    function renderQuickSymptoms() {
+      const chipsEl = document.getElementById('symptom-chip-list');
+      const boxEl = document.getElementById('quick-remedy-box');
+      if (!chipsEl || !boxEl) return;
+
+      chipsEl.innerHTML = quickSymptomsData.map(sym => {
+        const isActive = sym.id === appState.selectedSymptomId;
+        return `
+          <button type="button" onclick="selectQuickSymptom('${sym.id}')" class="px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+            isActive ? sym.activeBg + ' border-transparent shadow-xs' : sym.badgeColor + ' hover:opacity-90'
+          }">
+            ${sym.label}
+          </button>
+        `;
+      }).join('');
+
+      const current = quickSymptomsData.find(s => s.id === appState.selectedSymptomId) || quickSymptomsData[0];
+      boxEl.innerHTML = `
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-wider text-sageMuted">Commonly Linked To</span>
+          <p class="text-xs font-medium text-forest mt-0.5">${current.likely}</p>
+        </div>
+        <div class="space-y-1.5 pt-2 hairline-t">
+          <p class="text-[10px] font-mono uppercase tracking-wider text-sage font-semibold">Safe Home Steps</p>
+          <ul class="space-y-1.5 text-xs text-forest/90">
+            ${current.remedies.map(r => `
+              <li class="flex items-start gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-sage mt-1.5 shrink-0"></span>
+                <span>${r}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+        <div class="pt-2 flex justify-end">
+          <button type="button" onclick="openChatDrawer('${current.prompt.replace(/'/g, "\\'")}')" class="text-xs font-semibold text-terracotta hover:underline inline-flex items-center gap-1">
+            <span>Ask AI Care Guide for deeper check</span>
+            <span>→</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function selectQuickSymptom(id) {
+      appState.selectedSymptomId = id;
+      renderQuickSymptoms();
+    }
+
+    function renderHydrationTracker() {
+      const gridEl = document.getElementById('hydration-glasses-grid');
+      const mlBadge = document.getElementById('hydration-ml-badge');
+      const statusText = document.getElementById('hydration-status-text');
+      const heroWater = document.getElementById('hero-water-summary');
+      if (!gridEl) return;
+
+      const totalMl = appState.hydrationGlasses * 250;
+      if (mlBadge) mlBadge.textContent = `${totalMl.toLocaleString()} ml`;
+      if (statusText) statusText.textContent = `${appState.hydrationGlasses} of ${appState.hydrationGoal} glasses`;
+      if (heroWater) heroWater.textContent = `${appState.hydrationGlasses} / ${appState.hydrationGoal} Glasses`;
+
+      let html = '';
+      for (let i = 1; i <= appState.hydrationGoal; i++) {
+        const filled = i <= appState.hydrationGlasses;
+        html += `
+          <button type="button" onclick="setHydrationLevel(${i})" aria-label="Set water intake to ${i} glasses" class="h-12 rounded-2xl flex flex-col items-center justify-center transition-all border ${
+            filled
+              ? 'bg-cobalt text-cream border-cobalt shadow-xs'
+              : 'bg-alabaster text-sageMuted border-forest/10 hover:border-cobalt/40'
+          }">
+            <i data-lucide="droplet" class="w-4 h-4 ${filled ? 'fill-current' : ''}"></i>
+            <span class="font-mono text-[10px] mt-0.5">${i}</span>
+          </button>
+        `;
+      }
+      gridEl.innerHTML = html;
+      syncContextSummaries();
+      lucide.createIcons();
+    }
+
+    function setHydrationLevel(count) {
+      appState.hydrationGlasses = (appState.hydrationGlasses === count) ? Math.max(0, count - 1) : count;
+      renderHydrationTracker();
+    }
+
+    function addOneGlass() {
+      if (appState.hydrationGlasses < appState.hydrationGoal) {
+        appState.hydrationGlasses += 1;
+        renderHydrationTracker();
+        showToast(`Logged 250 ml water (${appState.hydrationGlasses}/${appState.hydrationGoal} glasses)`);
+      } else {
+        showToast('Daily 2.0L hydration goal already reached!');
+      }
+    }
+
+    function renderHealthLibrary() {
+      const catsEl = document.getElementById('library-category-pills');
+      const gridEl = document.getElementById('health-library-grid');
+      const searchInput = document.getElementById('library-search-input');
+      if (!catsEl || !gridEl) return;
+
+      const categories = ['All', 'Heart Health', 'Better Sleep', 'Daily Nutrition', 'Immunity', 'Hydration', 'Stress & Calm'];
+      catsEl.innerHTML = categories.map(cat => {
+        const active = cat === appState.selectedLibraryCat;
+        return `
+          <button type="button" onclick="selectLibraryCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+            active ? 'bg-forest text-cream shadow-xs' : 'bg-cream hairline-all text-sageMuted hover:text-forest'
+          }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+
+      const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+      const filtered = healthLibraryArticles.filter(art => {
+        const matchCat = appState.selectedLibraryCat === 'All' || art.category === appState.selectedLibraryCat;
+        const matchQuery = !query ||
+          art.title.toLowerCase().includes(query) ||
+          art.summary.toLowerCase().includes(query) ||
+          art.category.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `
+          <div class="col-span-full studio-card p-8 text-center text-sm text-sageMuted">
+            No health guides matched "${escapeHTML(query)}". Try clearing your search filter.
+          </div>
+        `;
+        return;
+      }
+
+      gridEl.innerHTML = filtered.map(art => `
+        <article onclick="openArticleModal('${art.id}')" class="studio-card p-6 flex flex-col justify-between shadow-studio hover:shadow-studioHover cursor-pointer">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full font-semibold ${art.accent}">${art.category}</span>
+              <span class="text-xs font-mono text-sageMuted">${art.readTime}</span>
+            </div>
+            <h3 class="font-serif text-xl text-forest leading-snug">${art.title}</h3>
+            <p class="text-xs sm:text-sm text-sageMuted leading-relaxed">${art.summary}</p>
+          </div>
+          <div class="pt-4 mt-4 hairline-t flex items-center justify-between text-xs font-semibold text-sage">
+            <span>Read Plain-English Guide</span>
+            <span>→</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function selectLibraryCategory(cat) {
+      appState.selectedLibraryCat = cat;
+      renderHealthLibrary();
+    }
+
+    function openArticleModal(articleId) {
+      const art = healthLibraryArticles.find(a => a.id === articleId);
+      if (!art) return;
+
+      document.getElementById('modal-article-cat').textContent = art.category;
+      document.getElementById('modal-article-title').textContent = art.title;
+      document.getElementById('modal-article-meta').textContent = `${art.readTime} · MediCare Plain-English Monograph`;
+      document.getElementById('modal-article-body').innerHTML = art.paragraphs.map(p => `<p>${p}</p>`).join('');
+
+      const askBtn = document.getElementById('modal-article-ask-btn');
+      askBtn.onclick = () => {
+        closeArticleModal();
+        openChatDrawer(art.chatPrompt);
+      };
+
+      const modal = document.getElementById('article-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeArticleModal() {
+      const modal = document.getElementById('article-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. MEDICATION SCHEDULE & 3D DOSAGE LAB CONTROLLERS
+    // -------------------------------------------------------------------------
+    function renderMedicationSchedule() {
+      const listEl = document.getElementById('medication-checklist');
+      const countEl = document.getElementById('pill-count-label');
+      const headerBadge = document.getElementById('header-adherence-badge');
+      const heroDoses = document.getElementById('hero-doses-summary');
+      const ringPct = document.getElementById('adherence-ring-percent');
+      const ringFrac = document.getElementById('adherence-ring-fraction');
+      const ringCircle = document.getElementById('adherence-circle-ring');
+
+      const total = appState.medications.length;
+      const taken = appState.medications.filter(m => m.taken).length;
+      const pct = total > 0 ? Math.round((taken / total) * 100) : 100;
+
+      if (countEl) countEl.textContent = `${total} ${total === 1 ? 'item' : 'items'}`;
+      if (headerBadge) headerBadge.textContent = `${pct}%`;
+      if (heroDoses) heroDoses.textContent = `${taken} / ${total} Taken`;
+      if (ringPct) ringPct.textContent = `${pct}%`;
+      if (ringFrac) ringFrac.textContent = `${taken} of ${total} Taken`;
+      if (ringCircle) {
+        const circumference = 150.8;
+        ringCircle.style.strokeDashoffset = Math.round(circumference * (1 - pct / 100));
+      }
+
+      if (listEl) {
+        if (total === 0) {
+          listEl.innerHTML = `<p class="text-xs text-sageMuted py-4">No doses scheduled yet. Add a vitamin, medication, or herbal remedy below.</p>`;
+        } else {
+          listEl.innerHTML = appState.medications.map(med => {
+            const isSelected = med.id === appState.selectedPillId;
+            return `
+              <div onclick="selectMedicationFor3D(${med.id})" class="p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                isSelected ? 'bg-alabaster border-sage/50 shadow-xs' : 'bg-cream border-forest/10 hover:border-forest/25'
+              }">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <button type="button" onclick="event.stopPropagation(); toggleMedicationTaken(${med.id})" aria-label="Mark ${escapeHTML(med.name)} taken" class="w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
+                    med.taken ? 'bg-sage border-sage text-cream' : 'border-forest/30 hover:border-sage text-transparent'
+                  }">
+                    ✓
+                  </button>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${med.color};"></span>
+                      <h4 class="font-serif text-base sm:text-lg text-forest truncate ${med.taken ? 'line-through opacity-60' : ''}">${escapeHTML(med.name)}</h4>
+                    </div>
+                    <p class="text-xs text-sageMuted truncate mt-0.5">${escapeHTML(med.dose)} · ${escapeHTML(med.note)}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-alabaster hairline-all text-forest">${escapeHTML(med.time)}</span>
+                  <button type="button" onclick="event.stopPropagation(); removeMedication(${med.id})" title="Remove item" class="p-1.5 rounded-full text-sageMuted hover:text-terracotta transition-colors">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      syncContextSummaries();
+      lucide.createIcons();
+    }
+
+    function selectMedicationFor3D(id) {
+      const med = appState.medications.find(m => m.id === id);
+      if (!med) return;
+      appState.selectedPillId = id;
+
+      document.getElementById('pill-3d-shape-badge').textContent = `${med.shape.toUpperCase()} · ${med.dose}`;
+      document.getElementById('pill-3d-title').textContent = med.name;
+      document.getElementById('pill-3d-instruction').textContent = `${med.time} · ${med.note}`;
+
+      update3DPillMesh(med.shape, med.color);
+      highlightPillShapeButton(med.shape);
+      renderMedicationSchedule();
+    }
+
+    function previewPillShape(shape) {
+      const med = appState.medications.find(m => m.id === appState.selectedPillId);
+      const color = med ? med.color : '#2F6B55';
+      update3DPillMesh(shape, color);
+      highlightPillShapeButton(shape);
+    }
+
+    function highlightPillShapeButton(activeShape) {
+      document.querySelectorAll('.pill-shape-btn').forEach(btn => {
+        if (btn.dataset.shape === activeShape) {
+          btn.className = 'pill-shape-btn py-2 px-3 rounded-xl bg-forest text-cream text-xs font-medium transition-all';
+        } else {
+          btn.className = 'pill-shape-btn py-2 px-3 rounded-xl bg-alabaster hairline-all text-forest text-xs font-medium hover:border-sage transition-all';
+        }
+      });
+    }
+
+    function toggleMedicationTaken(id) {
+      const med = appState.medications.find(m => m.id === id);
+      if (!med) return;
+      med.taken = !med.taken;
+      renderMedicationSchedule();
+      showToast(med.taken ? `Checked off ${med.name}` : `Unmarked ${med.name}`);
+    }
+
+    function removeMedication(id) {
+      appState.medications = appState.medications.filter(m => m.id !== id);
+      if (appState.selectedPillId === id && appState.medications.length > 0) {
+        selectMedicationFor3D(appState.medications[0].id);
+      } else {
+        renderMedicationSchedule();
+      }
+      showToast('Removed from schedule');
+    }
+
+    function format24To12(time24) {
+      if (!time24 || !time24.includes(':')) return time24;
+      const [hStr, mStr] = time24.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${mStr} ${ampm}`;
+    }
+
+    function handleAddPill(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-pill-name').value.trim();
+      const dose = document.getElementById('new-pill-dose').value.trim();
+      const rawTime = document.getElementById('new-pill-time').value;
+      const note = document.getElementById('new-pill-note').value.trim() || 'Take with a full glass of water';
+      const shape = document.getElementById('new-pill-shape').value;
+      const color = document.getElementById('new-pill-color').value;
+
+      if (!name || !dose) return;
+
+      const newMed = {
+        id: Date.now(),
+        name,
+        dose,
+        time: format24To12(rawTime),
+        note,
+        shape,
+        color,
+        taken: false
+      };
+
+      appState.medications.push(newMed);
+      e.target.reset();
+      document.getElementById('new-pill-time').value = '21:00';
+      selectMedicationFor3D(newMed.id);
+      showToast(`Added ${name} to your schedule`);
+    }
+
+    function addRemedyFromAI(name, dose, time, note, shape, color) {
+      const newMed = {
+        id: Date.now(),
+        name,
+        dose,
+        time,
+        note,
+        shape: shape || 'capsule',
+        color: color || '#2F6B55',
+        taken: false
+      };
+      appState.medications.unshift(newMed);
+      renderMedicationSchedule();
+      showToast(`Added "${name}" to Pill & Remedy Schedule`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. DOCTOR & SPECIALIST BOOKING + BUILT-IN DIRECTORY EDITOR
+    // -------------------------------------------------------------------------
+    function getDoctorInitials(fullName) {
+      const cleaned = fullName.replace(/^dr\.?\s*/i, '').replace(/,.*$/, '').trim();
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'DR';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function renderDoctorsDirectory() {
+      const filterEl = document.getElementById('doctor-specialty-filters');
+      const gridEl = document.getElementById('doctors-directory-grid');
+      if (!filterEl || !gridEl) return;
+
+      const specs = ['All', 'General Physician', 'Cardiologist', 'Dermatologist', 'Gastroenterologist', 'ENT & Respiratory', 'Sleep & Stress Mind'];
+
+      filterEl.innerHTML = specs.map(spec => {
+        const active = spec === appState.selectedDoctorSpec;
+        return `
+          <button onclick="filterDoctorsBySpecialty('${spec}')" class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+            active ? 'bg-forest text-cream shadow-xs' : 'bg-cream hairline-all text-sageMuted hover:text-forest'
+          }">
+            ${spec}
+          </button>
+        `;
+      }).join('');
+
+      const filtered = appState.doctors.filter(d => appState.selectedDoctorSpec === 'All' || d.specialty === appState.selectedDoctorSpec);
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = `
+          <div class="col-span-full studio-card p-8 text-center space-y-3">
+            <p class="font-serif text-xl text-forest">No doctors listed under ${escapeHTML(appState.selectedDoctorSpec)}</p>
+            <p class="text-xs text-sageMuted">You can add a doctor for this specialty right now.</p>
+            <button onclick="openDoctorEditorModal()" class="px-4 py-2 rounded-full bg-sage text-cream text-xs font-medium">
+              + Add Specialist
+            </button>
+          </div>
+        `;
+      } else {
+        gridEl.innerHTML = filtered.map(doc => `
+          <div class="studio-card p-6 flex flex-col justify-between shadow-studio hover:shadow-studioHover">
+            <div class="space-y-3.5">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-cream font-serif text-lg font-medium shrink-0" style="background-color: ${doc.accent};">
+                    ${getDoctorInitials(doc.name)}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="font-serif text-lg font-medium text-forest leading-tight truncate">${escapeHTML(doc.name)}</h3>
+                    <p class="text-xs font-medium text-sage mt-0.5">${escapeHTML(doc.specialty)}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="openDoctorEditorModal('${doc.id}')" title="Edit doctor's name or details" class="p-2 rounded-full bg-alabaster hover:bg-forest hover:text-cream hairline-all text-forest transition-colors">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-ochre/12 text-ochre font-mono text-xs font-semibold">
+                    ★ ${doc.rating || '4.9'}
+                  </span>
+                </div>
+              </div>
+
+              <p class="text-xs text-sageMuted leading-relaxed">${escapeHTML(doc.bio)}</p>
+
+              <div class="flex items-center gap-1.5 text-[11px] text-cobalt font-medium">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
+                <span class="truncate">${escapeHTML(doc.clinic || 'MediCare Partner Clinic')}</span>
+              </div>
+
+              <div class="flex items-center justify-between text-xs pt-2 hairline-t text-sageMuted">
+                <span>${escapeHTML(doc.experience)}</span>
+                <span class="font-mono font-medium text-forest">${escapeHTML(doc.fee)}</span>
+              </div>
+            </div>
+
+            <div class="pt-4 mt-4 hairline-t flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[10px] uppercase tracking-wider text-sageMuted">Next Available</p>
+                <p class="font-mono text-xs font-semibold text-forest">${escapeHTML(doc.nextSlot)}</p>
+              </div>
+              <button onclick="openBookingModal('${doc.id}')" class="px-4 py-2.5 rounded-full bg-forest hover:bg-sage text-cream text-xs font-medium transition-colors shadow-xs">
+                Book Visit
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      renderUpcomingVisits();
+      lucide.createIcons();
+    }
+
+    function openDoctorEditorModal(doctorId = null) {
+      const modal = document.getElementById('doctor-editor-modal');
+      const heading = document.getElementById('doc-editor-heading');
+      const deleteBtn = document.getElementById('delete-doc-modal-btn');
+
+      if (doctorId) {
+        const doc = appState.doctors.find(d => d.id === doctorId);
+        if (!doc) return;
+        heading.textContent = 'Edit Doctor Details';
+        document.getElementById('edit-doc-id').value = doc.id;
+        document.getElementById('edit-doc-name').value = doc.name;
+        document.getElementById('edit-doc-specialty').value = doc.specialty;
+        document.getElementById('edit-doc-clinic').value = doc.clinic || 'MediCare Partner Clinic';
+        document.getElementById('edit-doc-fee').value = doc.fee;
+        document.getElementById('edit-doc-exp').value = doc.experience;
+        document.getElementById('edit-doc-slot').value = doc.nextSlot;
+        document.getElementById('edit-doc-accent').value = doc.accent || '#2F6B55';
+        document.getElementById('edit-doc-bio').value = doc.bio || '';
+        deleteBtn.classList.remove('hidden');
+      } else {
+        heading.textContent = 'Add New Doctor';
+        document.getElementById('edit-doc-id').value = '';
+        document.getElementById('edit-doc-name').value = '';
+        document.getElementById('edit-doc-specialty').value = appState.selectedDoctorSpec !== 'All' ? appState.selectedDoctorSpec : 'General Physician';
+        document.getElementById('edit-doc-clinic').value = 'MediCare Wellness Clinic';
+        document.getElementById('edit-doc-fee').value = '₹750 / $40';
+        document.getElementById('edit-doc-exp').value = '10 yrs experience';
+        document.getElementById('edit-doc-slot').value = 'Tomorrow, 11:00 AM';
+        document.getElementById('edit-doc-accent').value = '#2F6B55';
+        document.getElementById('edit-doc-bio').value = 'Provides compassionate, personalized consultations and everyday care guidance.';
+        deleteBtn.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeDoctorEditorModal() {
+      const modal = document.getElementById('doctor-editor-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveDoctorDetails(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-doc-id').value.trim();
+      const name = document.getElementById('edit-doc-name').value.trim();
+      const specialty = document.getElementById('edit-doc-specialty').value;
+      const clinic = document.getElementById('edit-doc-clinic').value.trim() || 'MediCare Partner Clinic';
+      const fee = document.getElementById('edit-doc-fee').value.trim() || '₹750 / $40';
+      const experience = document.getElementById('edit-doc-exp').value.trim() || '10 yrs experience';
+      const nextSlot = document.getElementById('edit-doc-slot').value.trim() || 'Tomorrow, 10:30 AM';
+      const accent = document.getElementById('edit-doc-accent').value;
+      const bio = document.getElementById('edit-doc-bio').value.trim() || 'Dedicated to patient-centered care and clear guidance.';
+
+      if (!name) return;
+
+      if (id) {
+        const idx = appState.doctors.findIndex(d => d.id === id);
+        if (idx !== -1) {
+          appState.doctors[idx] = {
+            ...appState.doctors[idx],
+            name,
+            specialty,
+            clinic,
+            fee,
+            experience,
+            nextSlot,
+            accent,
+            bio
+          };
+          // Sync updated doctor name & specialty into any scheduled visits
+          appState.upcomingVisits = appState.upcomingVisits.map(v =>
+            v.doctorId === id ? { ...v, doctorName: name, specialty, clinic } : v
+          );
+          showToast(`Updated ${name}`);
+        }
+      } else {
+        appState.doctors.unshift({
+          id: 'doc-' + Date.now(),
+          name,
+          specialty,
+          clinic,
+          experience,
+          rating: '5.0',
+          reviews: 1,
+          nextSlot,
+          fee,
+          accent,
+          bio
+        });
+        showToast(`Added ${name} to directory`);
+      }
+
+      persistDoctorsAndVisits();
+      closeDoctorEditorModal();
+      renderDoctorsDirectory();
+    }
+
+    function deleteDoctorFromEditor() {
+      const id = document.getElementById('edit-doc-id').value.trim();
+      if (!id) return;
+      if (appState.doctors.length <= 1) {
+        showToast('Keep at least one doctor in the directory');
+        return;
+      }
+      const removed = appState.doctors.find(d => d.id === id);
+      appState.doctors = appState.doctors.filter(d => d.id !== id);
+      persistDoctorsAndVisits();
+      closeDoctorEditorModal();
+      renderDoctorsDirectory();
+      showToast(`Removed ${removed ? removed.name : 'doctor'}`);
+    }
+
+    function resetDoctorsToDefault() {
+      appState.doctors = JSON.parse(JSON.stringify(defaultDoctorsList));
+      persistDoctorsAndVisits();
+      renderDoctorsDirectory();
+      showToast('Restored default specialist directory');
+    }
+
+    function filterDoctorsBySpecialty(spec) {
+      appState.selectedDoctorSpec = spec;
+      renderDoctorsDirectory();
+    }
+
+    function renderUpcomingVisits() {
+      const listEl = document.getElementById('upcoming-visits-list');
+      const countEl = document.getElementById('upcoming-visits-count');
+      const heroEl = document.getElementById('hero-visit-summary');
+      if (!listEl) return;
+
+      countEl.textContent = `${appState.upcomingVisits.length} scheduled`;
+
+      if (appState.upcomingVisits.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-sageMuted">No upcoming appointments yet. Choose any specialist below to schedule.</p>`;
+        if (heroEl) heroEl.textContent = 'None scheduled';
+        return;
+      }
+
+      const first = appState.upcomingVisits[0];
+      if (heroEl) heroEl.textContent = `${first.date}, ${first.time}`;
+
+      listEl.innerHTML = appState.upcomingVisits.map(vis => `
+        <div class="p-4 rounded-2xl bg-alabaster hairline-all flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-cobalt/12 text-cobalt font-semibold">${vis.format}</span>
+              <span class="font-mono text-xs font-semibold text-forest">${vis.date} · ${vis.time}</span>
+            </div>
+            <h4 class="font-serif text-base text-forest mt-1 truncate">${vis.doctorName} <span class="text-xs font-sans text-sageMuted">(${vis.specialty})</span></h4>
+            <p class="text-xs text-sageMuted truncate">${vis.reason}</p>
+          </div>
+          <button onclick="cancelVisit('${vis.id}')" class="px-3 py-1.5 rounded-full bg-cream hairline-all text-[11px] font-medium text-terracotta hover:bg-terracotta hover:text-cream transition-colors shrink-0">
+            Cancel
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function cancelVisit(id) {
+      appState.upcomingVisits = appState.upcomingVisits.filter(v => v.id !== id);
+      persistDoctorsAndVisits();
+      renderUpcomingVisits();
+      showToast('Appointment cancelled');
+    }
+
+    function openBookingModal(doctorId) {
+      const doc = appState.doctors.find(d => d.id === doctorId) || appState.doctors[0];
+      appState.bookingDoctor = doc;
+      appState.bookingVisitType = 'Video Call';
+
+      document.getElementById('booking-doc-name').textContent = doc.name;
+      document.getElementById('booking-doc-spec').textContent = `${doc.specialty} · ${doc.clinic || 'Partner Clinic'} · ${doc.fee}`;
+
+      // Default tomorrow's date
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      document.getElementById('booking-date').value = tomorrow;
+      document.getElementById('booking-reason').value = '';
+
+      selectVisitType('Video Call');
+
+      const modal = document.getElementById('booking-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('booking-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectVisitType(type) {
+      appState.bookingVisitType = type;
+      const vidBtn = document.getElementById('visit-type-video');
+      const cliBtn = document.getElementById('visit-type-clinic');
+      if (type === 'Video Call') {
+        vidBtn.className = 'py-2.5 px-3 rounded-xl bg-forest text-cream text-xs font-medium flex items-center justify-center gap-2 transition-all';
+        cliBtn.className = 'py-2.5 px-3 rounded-xl bg-alabaster hairline-all text-forest text-xs font-medium flex items-center justify-center gap-2 transition-all';
+      } else {
+        cliBtn.className = 'py-2.5 px-3 rounded-xl bg-forest text-cream text-xs font-medium flex items-center justify-center gap-2 transition-all';
+        vidBtn.className = 'py-2.5 px-3 rounded-xl bg-alabaster hairline-all text-forest text-xs font-medium flex items-center justify-center gap-2 transition-all';
+      }
+    }
+
+    function confirmDoctorBooking(e) {
+      e.preventDefault();
+      if (!appState.bookingDoctor) return;
+
+      const dateVal = document.getElementById('booking-date').value;
+      const slotVal = document.getElementById('booking-slot').value;
+      const reasonVal = document.getElementById('booking-reason').value.trim() || 'General health consultation';
+
+      appState.upcomingVisits.unshift({
+        id: 'vis-' + Date.now(),
+        doctorId: appState.bookingDoctor.id,
+        doctorName: appState.bookingDoctor.name,
+        specialty: appState.bookingDoctor.specialty,
+        clinic: appState.bookingDoctor.clinic || 'Partner Clinic',
+        format: appState.bookingVisitType,
+        date: dateVal,
+        time: slotVal,
+        reason: reasonVal
+      });
+
+      persistDoctorsAndVisits();
+      closeBookingModal();
+      renderUpcomingVisits();
+      showToast(`Confirmed ${appState.bookingVisitType} with ${appState.bookingDoctor.name}`);
+    }
+
+    function routeToSpecialistFromAI(specialty) {
+      closeChatDrawer();
+      switchTab('doctors');
+      filterDoctorsBySpecialty(specialty);
+      const matchingDoc = appState.doctors.find(d => d.specialty === specialty);
+      if (matchingDoc) {
+        setTimeout(() => openBookingModal(matchingDoc.id), 250);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. AI CARE GUIDE CHATBOT (GEMINI API + DIFFERENTIAL TRIAGE ENGINE)
+    // -------------------------------------------------------------------------
+    function syncContextSummaries() {
+      const taken = appState.medications.filter(m => m.taken).length;
+      const total = appState.medications.length;
+      const strip = document.getElementById('chat-context-summary');
+      if (strip) {
+        strip.textContent = `Synced: ${taken}/${total} pills · BMI ${appState.bmi.value} · ${appState.hydrationGlasses}/${appState.hydrationGoal} water glasses`;
+      }
+    }
+
+    function openChatDrawer(prefilledPrompt = null) {
+      const backdrop = document.getElementById('chat-drawer-backdrop');
+      const drawer = document.getElementById('chat-drawer');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('translate-x-full');
+      });
+
+      if (appState.chatHistory.length === 0) {
+        initChatWelcome();
+      }
+
+      if (prefilledPrompt) {
+        setTimeout(() => {
+          sendUserMessage(prefilledPrompt);
+        }, 260);
+      }
+    }
+
+    function closeChatDrawer() {
+      const backdrop = document.getElementById('chat-drawer-backdrop');
+      const drawer = document.getElementById('chat-drawer');
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+      }, 300);
+    }
+
+    function initChatWelcome() {
+      appState.chatHistory = [
+        {
+          role: 'assistant',
+          html: `
+            <p class="font-serif text-base text-forest font-medium">Hello! I’m your MediCare Guide.</p>
+            <p class="text-xs sm:text-sm text-forest/90 mt-1.5 leading-relaxed">
+              Tell me any symptoms you are experiencing—even combinations like <strong>fever + sore throat</strong> or <strong>acidity + bloating</strong>. I will share likely causes, practical step-by-step home remedies, and when to see a doctor.
+            </p>
+          `,
+          plainText: 'Hello! Tell me any symptoms you are experiencing for likely causes, home remedies, and doctor guidance.',
+          followUps: [
+            'Fever & sore throat since yesterday',
+            'Headache with screen eye strain',
+            'Acidity & stomach bloating',
+            'Dry cough & blocked nose'
+          ]
+        }
+      ];
+      renderChatMessages();
+    }
+
+    function resetChatConversation() {
+      initChatWelcome();
+      showToast('Started a fresh consultation');
+    }
+
+    function renderChatMessages() {
+      const container = document.getElementById('chat-messages-container');
+      const chipsContainer = document.getElementById('chat-followup-chips');
+      if (!container) return;
+
+      container.innerHTML = appState.chatHistory.map(msg => {
+        if (msg.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] px-4 py-3 rounded-2xl rounded-br-sm bg-forest text-cream text-xs sm:text-sm leading-relaxed shadow-xs">
+                ${escapeHTML(msg.text)}
+              </div>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="flex justify-start">
+              <div class="max-w-[94%] p-4 rounded-2xl rounded-bl-sm bg-cream hairline-all text-forest shadow-2xs space-y-2.5">
+                ${msg.html}
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+
+      // Render dynamic follow-up chips from last assistant turn
+      const lastAssistant = [...appState.chatHistory].reverse().find(m => m.role === 'assistant');
+      const chips = lastAssistant?.followUps || [];
+      chipsContainer.innerHTML = chips.map(chip => `
+        <button type="button" onclick="sendUserMessage('${chip.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full bg-alabaster hover:bg-sage hover:text-cream hairline-all text-xs font-medium text-forest transition-colors shrink-0">
+          ${chip}
+        </button>
+      `).join('');
+
+      container.scrollTop = container.scrollHeight;
+      lucide.createIcons();
+    }
+
+    function showTypingIndicator() {
+      const container = document.getElementById('chat-messages-container');
+      const typingDiv = document.createElement('div');
+      typingDiv.id = 'ai-typing-bubble';
+      typingDiv.className = 'flex justify-start';
+      typingDiv.innerHTML = `
+        <div class="px-4 py-3 rounded-2xl rounded-bl-sm bg-cream hairline-all flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-sage typing-dot"></span>
+          <span class="w-2 h-2 rounded-full bg-sage typing-dot"></span>
+          <span class="w-2 h-2 rounded-full bg-sage typing-dot"></span>
+        </div>
+      `;
+      container.appendChild(typingDiv);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById('ai-typing-bubble');
+      if (el) el.remove();
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-user-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      sendUserMessage(text);
+    }
+
+    async function sendUserMessage(userText) {
+      appState.chatHistory.push({ role: 'user', text: userText });
+      renderChatMessages();
+      showTypingIndicator();
+
+      try {
+        const aiResponse = await generateClinicalTriageResponse(userText);
+        removeTypingIndicator();
+        appState.chatHistory.push({
+          role: 'assistant',
+          html: aiResponse.html,
+          plainText: aiResponse.plainText,
+          followUps: aiResponse.followUps
+        });
+        renderChatMessages();
+      } catch (err) {
+        removeTypingIndicator();
+        const fallback = runOfflineDifferentialEngine(userText);
+        appState.chatHistory.push({
+          role: 'assistant',
+          html: fallback.html,
+          plainText: fallback.plainText,
+          followUps: fallback.followUps
+        });
+        renderChatMessages();
+      }
+    }
+
+    // Multi-turn Gemini API integration with automatic fallback to local differential engine
+    async function generateClinicalTriageResponse(latestUserMessage) {
+      const apiKey = ""; // Runtime-injected if available; gracefully falls back to comprehensive local differential engine
+      if (!apiKey) {
+        await new Promise(r => setTimeout(r, 420));
+        return runOfflineDifferentialEngine(latestUserMessage);
+      }
+
+      const medSummary = appState.medications.map(m => `${m.name} (${m.dose}, taken:${m.taken})`).join(', ');
+      const systemInstruction = `You are MediCare Guide, a warm, clinically sharp mHealth assistant.
+User context: BMI ${appState.bmi.value} (${appState.bmi.category}), Hydration ${appState.hydrationGlasses}/${appState.hydrationGoal} glasses, Current meds: ${medSummary}.
+Rules:
+1. Remember previous turns in conversation history; never repeat generic greetings.
+2. When symptoms are described, structure clearly into:
+   - Likely Conditions / Causes (with High/Moderate confidence)
+   - Step-by-Step Home Remedies (safe, practical actions right now)
+   - When to See a Doctor (clear red-flag warning signs)
+3. Ask 1-2 targeted clarifying questions at the end. Keep tone calm, clear, and empathetic.`;
+
+      const contents = appState.chatHistory
+        .filter(m => m.role === 'user' || m.plainText)
+        .slice(-8)
+        .map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.role === 'user' ? m.text : m.plainText }]
+        }));
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents
+        })
+      });
+
+      if (!resp.ok) throw new Error('API fallback');
+      const data = await resp.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error('Empty response');
+
+      const offlineMeta = runOfflineDifferentialEngine(latestUserMessage);
+      const formattedParagraphs = rawText
+        .split('\n')
+        .filter(line => line.trim().length > 0)
+        .map(line => `<p class="text-xs sm:text-sm leading-relaxed">${escapeHTML(line)}</p>`)
+        .join('');
+
+      return {
+        html: `${formattedParagraphs}${offlineMeta.actionButtonsHtml}`,
+        plainText: rawText,
+        followUps: offlineMeta.followUps
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // DIFFERENTIAL TRIAGE & HOME REMEDY ENGINE
+    // -------------------------------------------------------------------------
+    const differentialConditionsDB = [
+      {
+        id: 'viral-pharyngitis',
+        keywords: ['fever', 'sore throat', 'throat', 'swallow', 'chills', 'body ache', 'flu'],
+        title: 'Viral Pharyngitis / Upper Respiratory Flu',
+        confidence: 'High Match',
+        badgeClass: 'bg-ochre/15 text-ochre',
+        causes: 'Viral throat inflammation (most common when fever and scratchy throat appear together) or early seasonal flu.',
+        remedies: [
+          'Gargle with warm salt water (1/2 tsp salt in 240 ml warm water) every 3–4 hours.',
+          'Sip warm ginger-tulsi-honey tea or clear vegetable broth to soothe inflamed throat lining.',
+          'Rest voice, humidify bedroom air, and drink electrolytes or water every hour.'
+        ],
+        redFlags: 'Seek prompt medical care if fever exceeds 102°F (38.9°C) for >48 hours, swallowing liquids becomes difficult, or white patches appear on tonsils.',
+        clarifyingQ: 'How high is your temperature, and do you also have a cough or body aches?',
+        remedyReminder: { name: 'Warm Saltwater Gargle & Honey Tea', dose: '3x daily · Soothing care', time: '02:00 PM', note: 'Gargle warm salt water + sip warm tea', shape: 'capsule', color: '#C8862B' },
+        specialist: 'ENT & Respiratory',
+        followUps: ['Temp is around 100.5°F with body ache', 'No fever, mostly dry scratchy throat', 'Book ENT / General Doctor']
+      },
+      {
+        id: 'migraine-tension',
+        keywords: ['headache', 'migraine', 'eye', 'screen', 'nausea', 'light', 'temples', 'forehead'],
+        title: 'Tension Headache or Early Migraine',
+        confidence: 'High Match',
+        badgeClass: 'bg-terracotta/15 text-terracotta',
+        causes: 'Cervical muscle tightness, screen glare, dehydration, or neurovascular migraine sensitivity (especially if paired with nausea/light sensitivity).',
+        remedies: [
+          'Drink 350 ml water immediately and rest in a quiet, dimly lit room for 20 minutes.',
+          'Apply a cold gel pack on forehead (for throbbing pain) or warm compress on neck (for tightness).',
+          'Step away from bright screens and practice slow 4-second nasal breathing.'
+        ],
+        redFlags: 'Seek urgent evaluation for a sudden "thunderclap" severe headache, stiff neck with high fever, vision loss, or confusion.',
+        clarifyingQ: 'Is the pain throbbing on one side with nausea, or a tight band around both temples?',
+        remedyReminder: { name: 'Electrolyte Hydration & Eye Rest', dose: '350 ml · Screen break', time: '04:00 PM', note: 'Dim lights & hydrate slowly', shape: 'tablet', color: '#C45B3E' },
+        specialist: 'General Physician',
+        followUps: ['Throbbing on one side with mild nausea', 'Tight band feeling after long laptop work', 'What foods help prevent migraines?']
+      },
+      {
+        id: 'gerd-gastritis',
+        keywords: ['acidity', 'bloating', 'gas', 'stomach', 'heartburn', 'reflux', 'chest burn', 'burp', 'indigestion'],
+        title: 'Acid Reflux (GERD) / Acute Gastritis',
+        confidence: 'High Match',
+        badgeClass: 'bg-sage/15 text-sage',
+        causes: 'Stomach acid irritating the lower esophagus, delayed gastric emptying, spicy/oily meals, or stress-induced gut sensitivity.',
+        remedies: [
+          'Chew 1/2 tsp roasted fennel seeds (saunf) or sip warm chamomile / ginger infusion.',
+          'Eat a plain banana, cold low-fat milk, or plain oats to neutralize excess acid.',
+          'Stay upright for at least 2 hours after eating and sleep with your head slightly elevated.'
+        ],
+        redFlags: 'Get immediate medical care if chest burning radiates to your left arm/jaw, causes sweating/shortness of breath, or if stool turns black.',
+        clarifyingQ: 'Does the discomfort worsen right after meals or when lying down at night?',
+        remedyReminder: { name: 'Warm Fennel & Chamomile Infusion', dose: '1 cup · After meals', time: '08:30 PM', note: 'Sip warm, stay upright 2 hrs', shape: 'softgel', color: '#2F6B55' },
+        specialist: 'Gastroenterologist',
+        followUps: ['Worse at night when lying flat', 'Also feeling nauseous after spicy food', 'Book a Gastroenterologist']
+      },
+      {
+        id: 'sinus-allergy',
+        keywords: ['cough', 'congestion', 'blocked nose', 'sinus', 'sneeze', 'runny nose', 'allergy', 'phlegm'],
+        title: 'Allergic Rhinitis or Viral Sinus Congestion',
+        confidence: 'High Match',
+        badgeClass: 'bg-cobalt/15 text-cobalt',
+        causes: 'Nasal passage inflammation from dust/pollen allergens or a mild viral cold causing post-nasal drip.',
+        remedies: [
+          'Inhale warm steam (with a drop of eucalyptus oil if tolerated) for 8 minutes twice daily.',
+          'Use a sterile saline nasal spray or rinse to flush allergens and thin mucus.',
+          'Drink warm water with lemon and honey (adults) to calm cough reflex.'
+        ],
+        redFlags: 'See a doctor if facial cheek pain lasts >7 days, you develop wheezing/shortness of breath, or cough persists beyond 2 weeks.',
+        clarifyingQ: 'Is your nasal discharge clear and watery with sneezing, or thick with facial pressure?',
+        remedyReminder: { name: 'Saline Nasal Rinse & Steam', dose: '8 mins · Morning & night', time: '09:00 PM', note: 'Clear sinuses before sleep', shape: 'capsule', color: '#3B5E8C' },
+        specialist: 'ENT & Respiratory',
+        followUps: ['Clear watery discharge & itchy eyes', 'Thick congestion & forehead pressure', 'Book ENT Specialist']
+      },
+      {
+        id: 'anxiety-insomnia',
+        keywords: ['anxiety', 'anxious', 'stress', 'sleep', 'insomnia', 'palpitations', 'racing heart', 'overwhelmed', 'panic'],
+        title: 'Acute Stress Response / Sleep Disruption',
+        confidence: 'High Match',
+        badgeClass: 'bg-plum/15 text-plum',
+        causes: 'Heightened sympathetic nervous system arousal, late caffeine/screen exposure, or accumulated mental fatigue.',
+        remedies: [
+          'Practice Physiological Sighs: two quick inhales through the nose followed by one long slow exhale (repeat 5 times).',
+          'Avoid screens and bright lights for 45 minutes; take a warm shower to lower core temperature.',
+          'Sip caffeine-free chamomile or passionflower tea.'
+        ],
+        redFlags: 'Seek medical assessment if racing heart occurs at rest without stress, or is accompanied by dizziness, fainting, or chest pain.',
+        clarifyingQ: 'Is your mind racing mainly at bedtime, or are you also noticing physical chest tightness?',
+        remedyReminder: { name: '4-7-8 Breathing & Chamomile Wind-Down', dose: '10 mins · Bedtime ritual', time: '10:00 PM', note: 'Screens off, slow exhales', shape: 'tablet', color: '#7D3C54' },
+        specialist: 'Sleep & Stress Mind',
+        followUps: ['Mind racing right when I try to sleep', 'Feeling daytime burnout & tension', 'Book Sleep & Stress Specialist']
+      },
+      {
+        id: 'dizziness-dehydration',
+        keywords: ['dizzy', 'dizziness', 'lightheaded', 'weak', 'faint', 'vertigo', 'dehydrated', 'standing'],
+        title: 'Orthostatic Lightheadedness / Mild Dehydration',
+        confidence: 'Moderate–High Match',
+        badgeClass: 'bg-cobalt/15 text-cobalt',
+        causes: 'Low fluid/electrolyte volume, skipped meals causing mild blood sugar dip, or inner-ear positional sensitivity.',
+        remedies: [
+          'Sit or lie down immediately and elevate your legs slightly for 5 minutes.',
+          'Drink 300 ml of water with oral rehydration salts (ORS) or a pinch of salt + lemon.',
+          'Eat a balanced snack with complex carbs and protein (e.g., toast with peanut butter or banana).'
+        ],
+        redFlags: 'Seek urgent care if dizziness comes with slurred speech, one-sided weakness, double vision, or chest pain.',
+        clarifyingQ: 'Does the spinning happen when you turn your head in bed, or when standing up quickly?',
+        remedyReminder: { name: 'Electrolyte ORS Hydration Reset', dose: '300 ml · Sip slowly', time: '03:00 PM', note: 'Stand up slowly from sitting', shape: 'softgel', color: '#3B5E8C' },
+        specialist: 'General Physician',
+        followUps: ['Happens when standing up quickly', 'Room feels like it is spinning', 'Book General Physician']
+      },
+      {
+        id: 'back-neck-strain',
+        keywords: ['back pain', 'neck pain', 'shoulder', 'muscle', 'cramp', 'stiff', 'spasm', 'lower back'],
+        title: 'Musculoskeletal Strain / Postural Spasm',
+        confidence: 'High Match',
+        badgeClass: 'bg-terracotta/15 text-terracotta',
+        causes: 'Prolonged sitting, awkward lifting, or localized muscle micro-fatigue.',
+        remedies: [
+          'Apply a warm heating pad for 15 minutes to increase blood flow and relax tight muscle fibers.',
+          'Take a gentle 5-minute walk every hour rather than staying completely rigid in bed.',
+          'Perform slow cat-cow spinal stretches or gentle chin tucks within a pain-free range.'
+        ],
+        redFlags: 'Consult a doctor promptly if pain shoots down below the knee with numbness/tingling, or follows a fall.',
+        clarifyingQ: 'Did this start after desk work/lifting, and does the ache stay localized or shoot down a limb?',
+        remedyReminder: { name: '15-Min Warm Compress & Gentle Stretch', dose: '15 mins · Evening care', time: '07:30 PM', note: 'Avoid heavy lifting for 48 hrs', shape: 'capsule', color: '#C45B3E' },
+        specialist: 'General Physician',
+        followUps: ['Localized lower back stiffness', 'Neck & shoulder tightness from desk', 'Book General Physician']
+      },
+      {
+        id: 'skin-rash-allergy',
+        keywords: ['rash', 'itch', 'itching', 'hives', 'skin', 'redness', 'eczema', 'dry skin'],
+        title: 'Contact Dermatitis / Histamine Skin Flare',
+        confidence: 'Moderate–High Match',
+        badgeClass: 'bg-plum/15 text-plum',
+        causes: 'Skin barrier irritation from new soaps/detergents, dry weather, sweat friction, or mild food/environmental allergy.',
+        remedies: [
+          'Apply a cool, damp compress for 10 minutes to calm itching without scratching.',
+          'Moisturize with a plain, fragrance-free ceramide or colloidal oatmeal lotion on damp skin.',
+          'Wear loose, breathable 100% cotton clothing over the affected area.'
+        ],
+        redFlags: 'Seek emergency care immediately if a rash spreads rapidly with lip/tongue swelling or trouble breathing.',
+        clarifyingQ: 'Is the rash raised and itchy like hives, or dry and flaky?',
+        remedyReminder: { name: 'Cool Compress & Fragrance-Free Balm', dose: '2x daily · Skin barrier', time: '08:00 PM', note: 'Avoid hot showers & scented soap', shape: 'softgel', color: '#7D3C54' },
+        specialist: 'Dermatologist',
+        followUps: ['Itchy red bumps that appeared today', 'Dry flaky patches on arms/hands', 'Book a Dermatologist']
+      }
+    ];
+
+    function runOfflineDifferentialEngine(userText) {
+      const q = userText.toLowerCase();
+
+      // Score all conditions based on keyword overlap + conversation history context
+      const recentContext = appState.chatHistory
+        .slice(-4)
+        .map(m => m.text || m.plainText || '')
+        .join(' ')
+        .toLowerCase();
+
+      let bestMatch = null;
+      let highestScore = 0;
+
+      for (const cond of differentialConditionsDB) {
+        let score = 0;
+        for (const kw of cond.keywords) {
+          if (q.includes(kw)) score += 3;
+          else if (recentContext.includes(kw)) score += 1;
+        }
+        if (score > highestScore) {
+          highestScore = score;
+          bestMatch = cond;
+        }
+      }
+
+      // Fallback general holistic triage if input is very broad
+      if (!bestMatch || highestScore === 0) {
+        bestMatch = {
+          title: 'General Symptom & Wellness Triage',
+          confidence: 'Initial Check',
+          badgeClass: 'bg-sage/15 text-sage',
+          causes: 'Everyday symptoms often reflect hydration shifts, sleep debt, digestive load, or early seasonal immune activity.',
+          remedies: [
+            'Drink 300 ml of water right now (you are currently at ' + appState.hydrationGlasses + '/8 glasses today).',
+            'Pause screens for 10 minutes and check your temperature and pulse at rest.',
+            'Share specific symptoms (for example: "fever and sore throat" or "acidity and bloating") for a targeted differential.'
+          ],
+          redFlags: 'Seek immediate medical care for severe chest pain, difficulty breathing, high persistent fever, or sudden dizziness.',
+          clarifyingQ: 'Which specific symptom is bothering you most right now, and when did it start?',
+          remedyReminder: { name: 'Mindful Hydration & Rest Pause', dose: '300 ml water · 10 min rest', time: '05:00 PM', note: 'Check in with body rhythm', shape: 'capsule', color: '#2F6B55' },
+          specialist: 'General Physician',
+          followUps: ['Fever & sore throat', 'Headache & eye fatigue', 'Acidity & bloating', 'Trouble sleeping tonight']
+        };
+      }
+
+      const rem = bestMatch.remedyReminder;
+      const actionButtonsHtml = `
+        <div class="pt-2.5 mt-2 hairline-t flex flex-wrap gap-2">
+          <button type="button" onclick="addRemedyFromAI('${rem.name.replace(/'/g, "\\'")}', '${rem.dose}', '${rem.time}', '${rem.note.replace(/'/g, "\\'")}', '${rem.shape}', '${rem.color}')" class="px-3 py-1.5 rounded-full bg-sage/12 hover:bg-sage hover:text-cream text-sage text-xs font-medium flex items-center gap-1.5 transition-colors">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            <span>Add Remedy Reminder</span>
+          </button>
+          <button type="button" onclick="routeToSpecialistFromAI('${bestMatch.specialist}')" class="px-3 py-1.5 rounded-full bg-cobalt/12 hover:bg-cobalt hover:text-cream text-cobalt text-xs font-medium flex items-center gap-1.5 transition-colors">
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+            <span>Book ${bestMatch.specialist}</span>
+          </button>
+        </div>
+      `;
+
+      const html = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full ${bestMatch.badgeClass} font-semibold">${bestMatch.confidence}</span>
+          <span class="text-[11px] text-sageMuted">Home Care Triage</span>
+        </div>
+
+        <div>
+          <h4 class="font-serif text-base sm:text-lg font-medium text-forest">${bestMatch.title}</h4>
+          <p class="text-xs text-sageMuted mt-1 leading-relaxed"><strong>Likely Causes:</strong> ${bestMatch.causes}</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-alabaster hairline-all space-y-1.5">
+          <p class="text-[11px] font-mono uppercase tracking-wider text-sage font-semibold">Step-by-Step Home Remedies</p>
+          <ul class="space-y-1.5 text-xs text-forest/95">
+            ${bestMatch.remedies.map(r => `
+              <li class="flex items-start gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-sage mt-1.5 shrink-0"></span>
+                <span>${r}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+
+        <div class="p-2.5 rounded-xl bg-terracotta/8 border border-terracotta/20 text-xs text-forest/90">
+          <strong class="text-terracotta">When to See a Doctor:</strong> ${bestMatch.redFlags}
+        </div>
+
+        <p class="text-xs text-forest font-medium italic">
+          Follow-up check: ${bestMatch.clarifyingQ}
+        </p>
+
+        ${actionButtonsHtml}
+      `;
+
+      const plainText = `${bestMatch.title}. Likely causes: ${bestMatch.causes}. Home remedies: ${bestMatch.remedies.join(' ')} When to see a doctor: ${bestMatch.redFlags}`;
+
+      return {
+        html,
+        plainText,
+        actionButtonsHtml,
+        followUps: bestMatch.followUps
+      };
+    }
+
+    // Copy Care Summary to Clipboard using safe execCommand fallback
+    function copyCareSummary() {
+      const taken = appState.medications.filter(m => m.taken).map(m => m.name).join(', ') || 'None yet';
+      const pending = appState.medications.filter(m => !m.taken).map(m => m.name).join(', ') || 'None';
+      const userNotes = appState.chatHistory
+        .filter(m => m.role === 'user')
+        .map(m => `- ${m.text}`)
+        .join('\n') || '- Routine daily check-in';
+
+      const summary = [
+        'MEDICARE VISIT & WELLNESS SUMMARY',
+        `Date: ${new Date().toLocaleDateString()}`,
+        `BMI: ${appState.bmi.value} (${appState.bmi.category}) | Hydration: ${appState.hydrationGlasses * 250} ml`,
+        `Medications Taken Today: ${taken}`,
+        `Pending Doses: ${pending}`,
+        'Reported Symptoms / Notes:',
+        userNotes
+      ].join('\n');
+
+      const helper = document.getElementById('clipboard-helper');
+      helper.value = summary;
+      helper.select();
+      try {
+        document.execCommand('copy');
+        showToast('Care summary copied to clipboard');
+      } catch (err) {
+        showToast('Summary prepared for your doctor visit');
+      }
+    }
+
+    // Web Speech API Voice-to-Text Mic
+    let speechRecognition = null;
+    let isListening = false;
+
+    function toggleVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Voice typing is not supported in this browser');
+        return;
+      }
+
+      const micBtn = document.getElementById('voice-mic-btn');
+      if (isListening && speechRecognition) {
+        speechRecognition.stop();
+        return;
+      }
+
+      speechRecognition = new SpeechRec();
+      speechRecognition.lang = 'en-US';
+      speechRecognition.interimResults = false;
+
+      speechRecognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add('bg-terracotta', 'text-cream');
+        showToast('Listening... speak your symptoms');
+      };
+
+      speechRecognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        const input = document.getElementById('chat-user-input');
+        input.value = transcript;
+        sendUserMessage(transcript);
+      };
+
+      speechRecognition.onerror = () => {
+        showToast('Could not hear clearly—please try again');
+      };
+
+      speechRecognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove('bg-terracotta', 'text-cream');
+      };
+
+      speechRecognition.start();
+    }
+
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. THREE.JS 3D SCENES: BIOMOLECULAR HELIX + 3D PILL STUDIO
+    // -------------------------------------------------------------------------
+    let helixScene, helixCamera, helixRenderer, helixGroup, helixParticles;
+    let helixPulseBoost = 0;
+
+    function initHelixThreeScene() {
+      const container = document.getElementById('helix-canvas-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const width = container.clientWidth || 400;
+      const height = container.clientHeight || 260;
+
+      helixScene = new THREE.Scene();
+      helixCamera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      helixCamera.position.set(0, 0.3, 8.8);
+
+      helixRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      helixRenderer.setSize(width, height);
+      helixRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.innerHTML = '';
+      container.appendChild(helixRenderer.domElement);
+
+      // Soft studio lighting
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
+      helixScene.add(ambientLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfffaf0, 0.9);
+      keyLight.position.set(5, 7, 6);
+      helixScene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xd9ece4, 0.55);
+      rimLight.position.set(-5, -4, 4);
+      helixScene.add(rimLight);
+
+      helixGroup = new THREE.Group();
+      helixGroup.rotation.z = 0.28;
+      helixScene.add(helixGroup);
+
+      // Multi-chromatic studio palette
+      const palette = [0x2F6B55, 0xC45B3E, 0xC8862B, 0x3B5E8C, 0x7D3C54];
+      const sphereGeo = new THREE.SphereGeometry(0.24, 24, 24);
+      const rungMat = new THREE.MeshStandardMaterial({
+        color: 0x13221C,
+        transparent: true,
+        opacity: 0.16,
+        roughness: 0.4
+      });
+
+      const pairs = 15;
+      const spacing = 0.36;
+      const radius = 1.25;
+
+      for (let i = 0; i < pairs; i++) {
+        const y = (i - (pairs - 1) / 2) * spacing;
+        const angle = i * 0.48;
+
+        const colorA = palette[i % palette.length];
+        const colorB = palette[(i + 2) % palette.length];
+
+        const matA = new THREE.MeshPhysicalMaterial({
+          color: colorA,
+          roughness: 0.22,
+          metalness: 0.05,
+          clearcoat: 0.85,
+          clearcoatRoughness: 0.15
+        });
+        const matB = new THREE.MeshPhysicalMaterial({
+          color: colorB,
+          roughness: 0.22,
+          metalness: 0.05,
+          clearcoat: 0.85,
+          clearcoatRoughness: 0.15
+        });
+
+        const nodeA = new THREE.Mesh(sphereGeo, matA);
+        nodeA.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+
+        const nodeB = new THREE.Mesh(sphereGeo, matB);
+        nodeB.position.set(Math.cos(angle + Math.PI) * radius, y, Math.sin(angle + Math.PI) * radius);
+
+        // Connecting base-pair rung
+        const rungGeo = new THREE.CylinderGeometry(0.035, 0.035, radius * 2, 10);
+        const rung = new THREE.Mesh(rungGeo, rungMat);
+        rung.position.set(0, y, 0);
+        rung.rotation.z = Math.PI / 2;
+        rung.rotation.y = -angle;
+
+        helixGroup.add(nodeA, nodeB, rung);
+      }
+
+      // Floating micro-particles around helix
+      const pCount = 45;
+      const pGeo = new THREE.BufferGeometry();
+      const positions = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount * 3; i += 3) {
+        positions[i] = (Math.random() - 0.5) * 6.5;
+        positions[i + 1] = (Math.random() - 0.5) * 5.2;
+        positions[i + 2] = (Math.random() - 0.5) * 4.5;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0x2F6B55, size: 0.07, transparent: true, opacity: 0.45 });
+      helixParticles = new THREE.Points(pGeo, pMat);
+      helixScene.add(helixParticles);
+
+      // Drag-to-orbit interaction (mouse & touch)
+      attachOrbitControls(container, helixGroup);
+    }
+
+    function triggerHelixPulse() {
+      helixPulseBoost = 1.0;
+      showToast('Biomolecular balance energized');
+    }
+
+    // --- Three.js Pill Studio Scene ---
+    let pillScene, pillCamera, pillRenderer, pillMeshGroup;
+
+    function initPillThreeScene() {
+      const container = document.getElementById('pill-canvas-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const width = container.clientWidth || 380;
+      const height = container.clientHeight || 280;
+
+      pillScene = new THREE.Scene();
+      pillCamera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+      pillCamera.position.set(0, 0.4, 6.2);
+
+      pillRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      pillRenderer.setSize(width, height);
+      pillRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.innerHTML = '';
+      container.appendChild(pillRenderer.domElement);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.82);
+      pillScene.add(ambient);
+
+      const dir1 = new THREE.DirectionalLight(0xfffdf8, 0.95);
+      dir1.position.set(4, 6, 5);
+      pillScene.add(dir1);
+
+      const dir2 = new THREE.DirectionalLight(0xe6efe9, 0.5);
+      dir2.position.set(-4, -3, 3);
+      pillScene.add(dir2);
+
+      pillMeshGroup = new THREE.Group();
+      pillMeshGroup.rotation.z = 0.42;
+      pillMeshGroup.rotation.x = 0.25;
+      pillScene.add(pillMeshGroup);
+
+      update3DPillMesh('capsule', '#C8862B');
+      attachOrbitControls(container, pillMeshGroup);
+    }
+
+    function update3DPillMesh(shape, hexColor) {
+      if (!pillMeshGroup || typeof THREE === 'undefined') return;
+
+      while (pillMeshGroup.children.length > 0) {
+        pillMeshGroup.remove(pillMeshGroup.children[0]);
+      }
+
+      const colorObj = new THREE.Color(hexColor);
+      const creamObj = new THREE.Color(0xFDFCF9);
+
+      if (shape === 'capsule') {
+        // Two-tone studio capsule (left colored half, right cream half)
+        const cylGeo = new THREE.CylinderGeometry(0.68, 0.68, 1.15, 32);
+        const capGeo = new THREE.SphereGeometry(0.68, 32, 24);
+
+        const colorMat = new THREE.MeshPhysicalMaterial({
+          color: colorObj,
+          roughness: 0.18,
+          clearcoat: 0.9,
+          clearcoatRoughness: 0.12
+        });
+        const creamMat = new THREE.MeshPhysicalMaterial({
+          color: creamObj,
+          roughness: 0.22,
+          clearcoat: 0.85,
+          clearcoatRoughness: 0.15
+        });
+
+        const topCyl = new THREE.Mesh(cylGeo, colorMat);
+        topCyl.position.y = 0.575;
+        const topDome = new THREE.Mesh(capGeo, colorMat);
+        topDome.position.y = 1.15;
+
+        const botCyl = new THREE.Mesh(cylGeo, creamMat);
+        botCyl.position.y = -0.575;
+        const botDome = new THREE.Mesh(capGeo, creamMat);
+        botDome.position.y = -1.15;
+
+        pillMeshGroup.add(topCyl, topDome, botCyl, botDome);
+      } else if (shape === 'tablet') {
+        // Round beveled scored tablet
+        const tabGeo = new THREE.CylinderGeometry(1.25, 1.25, 0.52, 48);
+        const tabMat = new THREE.MeshPhysicalMaterial({
+          color: colorObj,
+          roughness: 0.35,
+          clearcoat: 0.4
+        });
+        const tablet = new THREE.Mesh(tabGeo, tabMat);
+        tablet.rotation.x = Math.PI / 2;
+
+        // Score line groove across face
+        const scoreGeo = new THREE.BoxGeometry(2.2, 0.08, 0.56);
+        const scoreMat = new THREE.MeshStandardMaterial({ color: 0x13221C, transparent: true, opacity: 0.22 });
+        const score = new THREE.Mesh(scoreGeo, scoreMat);
+
+        pillMeshGroup.add(tablet, score);
+      } else {
+        // Translucent Amber / Botanical Softgel
+        const gelGeo = new THREE.SphereGeometry(1.0, 36, 28);
+        gelGeo.scale(0.75, 1.45, 0.75);
+        const gelMat = new THREE.MeshPhysicalMaterial({
+          color: colorObj,
+          roughness: 0.1,
+          transmission: 0.45,
+          transparent: true,
+          opacity: 0.88,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.08
+        });
+        const softgel = new THREE.Mesh(gelGeo, gelMat);
+        pillMeshGroup.add(softgel);
+      }
+    }
+
+    function togglePillAutoSpin() {
+      appState.pillAutoSpin = !appState.pillAutoSpin;
+      const btn = document.getElementById('pill-spin-btn');
+      if (btn) btn.textContent = `Auto-Spin: ${appState.pillAutoSpin ? 'On' : 'Off'}`;
+    }
+
+    // Shared Mouse + Touch Orbit Helper for 3D Groups
+    function attachOrbitControls(domEl, targetGroup) {
+      let isDragging = false;
+      let prevX = 0;
+      let prevY = 0;
+
+      const onDown = (x, y) => {
+        isDragging = true;
+        prevX = x;
+        prevY = y;
+      };
+      const onMove = (x, y) => {
+        if (!isDragging || !targetGroup) return;
+        const dx = x - prevX;
+        const dy = y - prevY;
+        targetGroup.rotation.y += dx * 0.012;
+        targetGroup.rotation.x += dy * 0.012;
+        prevX = x;
+        prevY = y;
+      };
+      const onUp = () => {
+        isDragging = false;
+      };
+
+      domEl.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      domEl.addEventListener('touchstart', e => {
+        if (e.touches.length > 0) onDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      domEl.addEventListener('touchmove', e => {
+        if (e.touches.length > 0) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      domEl.addEventListener('touchend', onUp);
+    }
+
+    // Main Animation Loop
+    function animateStudioScenes() {
+      requestAnimationFrame(animateStudioScenes);
+
+      if (helixGroup && helixRenderer && helixScene && helixCamera) {
+        const speed = 0.006 + helixPulseBoost * 0.045;
+        helixGroup.rotation.y += speed;
+        if (helixParticles) {
+          helixParticles.rotation.y -= 0.0018;
+        }
+        if (helixPulseBoost > 0.001) {
+          const s = 1 + Math.sin(helixPulseBoost * Math.PI) * 0.1;
+          helixGroup.scale.set(s, s, s);
+          helixPulseBoost *= 0.94;
+        } else {
+          helixGroup.scale.set(1, 1, 1);
+        }
+        helixRenderer.render(helixScene, helixCamera);
+      }
+
+      if (pillMeshGroup && pillRenderer && pillScene && pillCamera) {
+        if (appState.pillAutoSpin) {
+          pillMeshGroup.rotation.y += 0.01;
+        }
+        pillRenderer.render(pillScene, pillCamera);
+      }
+    }
+
+    // Responsive Canvas Resize Listener
+    window.addEventListener('resize', () => {
+      const hContainer = document.getElementById('helix-canvas-container');
+      if (hContainer && helixRenderer && helixCamera && hContainer.clientWidth > 0) {
+        const w = hContainer.clientWidth;
+        const h = hContainer.clientHeight;
+        helixCamera.aspect = w / h;
+        helixCamera.updateProjectionMatrix();
+        helixRenderer.setSize(w, h);
+      }
+
+      const pContainer = document.getElementById('pill-canvas-container');
+      if (pContainer && pillRenderer && pillCamera && pContainer.clientWidth > 0) {
+        const w = pContainer.clientWidth;
+        const h = pContainer.clientHeight;
+        pillCamera.aspect = w / h;
+        pillCamera.updateProjectionMatrix();
+        pillRenderer.setSize(w, h);
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // 8. INITIALIZE ON WINDOW LOAD
+    // -------------------------------------------------------------------------
+    window.onload = function () {
+      // Set friendly current date label
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      const dateLabel = document.getElementById('today-date-label');
+      if (dateLabel) dateLabel.textContent = `${dateStr} · Gentle Daily Check-In`;
+
+      // Render all UI modules
+      updateBMIGauge();
+      renderQuickSymptoms();
+      renderHydrationTracker();
+      renderHealthLibrary();
+      renderMedicationSchedule();
+      renderDoctorsDirectory();
+      initChatWelcome();
+
+      // Initialize Three.js Scenes & Start Animation Loop
+      initHelixThreeScene();
+      initPillThreeScene();
+      animateStudioScenes();
+
+      // Render Lucide Icons
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
